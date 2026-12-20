@@ -26,7 +26,7 @@ export default function WebsitePage() {
 		<ArticleHelp slug="website">
 			<h2 id="website">Your newsletter&apos;s website</h2>
 			<p>
-				Each newsletter has a public website: a home page with your issues and a signup form, a page for each issue, and an author
+				Each newsletter has a public website: a home page with your issues as covers, each with its title under it, and a signup form, a page for each issue, and an author
 				page with your bio and photo. It&apos;s on for new newsletters and goes live after your first issue.
 				{sharedDomain && (
 					<>
@@ -127,7 +127,7 @@ export default function WebsitePage() {
 			<p>
 				Every issue on your website gets a page at <code>/p/</code> followed by its slug, made from the subject. Change the slug in
 				the send step&apos;s On your website card before it goes out, or later in the Website tab of the campaign&apos;s page or in
-				its web page&apos;s editor. Both pin it too, with Pin to top: pinned issues lead the home page, in its Featured row.
+				its web page&apos;s editor. Both pin it too, with Pin to top: pinned issues lead the home page.
 			</p>
 			<p>
 				The page, its card on your website and its link previews, on X, LinkedIn or in a message, show the issue&apos;s subject,
@@ -235,7 +235,7 @@ export default function WebsitePage() {
 					its own, on its page in <LinkApp href="/newsletters/form">Signup forms</LinkApp>.
 				</li>
 				<li>
-					<strong>Reader count</strong>: under the home page&apos;s form and at the top of the popup, once you have{" "}
+					<strong>Reader count</strong>: at the top of the popup, once you have{" "}
 					{formatNumber(MIN_READERS_SHOWN)} readers. <code>{READERS_TAG}</code> becomes their number, as in &ldquo;
 					{READER_TEXT_DEFAULTS.join}&rdquo;.
 				</li>

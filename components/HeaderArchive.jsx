@@ -1,16 +1,20 @@
-import AvatarNewsletter from "@/components/AvatarNewsletter";
 import ButtonSubscribe from "@/components/ButtonSubscribe";
+import ShellHeaderFloating from "@/components/ShellHeaderFloating";
+import TickerCrypto from "@/components/TickerCrypto";
+import { getTickerCoins } from "@/lib/crypto-prices";
 
-export default function HeaderArchive({ newsletter, indexHref }) {
+export default async function HeaderArchive({ newsletter, indexHref }) {
+	const coins = await getTickerCoins(newsletter.slug);
+
 	return (
-		<header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md">
-			<div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5">
-				<a href={indexHref} className="flex min-w-0 items-center gap-2.5 font-medium tracking-tight [font-family:var(--theme-font-heading)]">
-					<AvatarNewsletter newsletter={newsletter} size={28} />
-					<span className="truncate">{newsletter.name}</span>
-				</a>
-				<ButtonSubscribe />
-			</div>
-		</header>
+		<ShellHeaderFloating indexHref={indexHref} ticker={coins.length > 0 ? <TickerCrypto coins={coins} /> : null}>
+			<a
+				href={indexHref}
+				className="truncate text-[15px] font-semibold tracking-[0.14em] text-foreground uppercase"
+			>
+				{newsletter.name}
+			</a>
+			<ButtonSubscribe />
+		</ShellHeaderFloating>
 	);
 }

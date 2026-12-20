@@ -1119,3 +1119,19 @@ html:has([data-campaign-steps], [data-automation-canvas], [data-website-editor])
     border-top-color: var(--ring);
   }
 }
+/* The archive masthead's covers (components/BackgroundCovers.jsx), drifting along their tilted grid. */
+@keyframes covers-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-25%);
+  }
+}
+
+/* The header's crypto prices (components/TickerCrypto.jsx): the list and its copy, moved by one list's width. */
+@keyframes ticker-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}

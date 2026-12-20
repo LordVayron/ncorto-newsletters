@@ -15,7 +15,7 @@ const FAILED = { error: "Couldn't sign you up. Try again in a minute." };
 
 // newsletter: from toSubscribePitch (lib/archive-data.js), with its texts. The signup carries a token asked for once
 // someone starts filling the form in (app/archive/actions.js startSubscribe), and goes once the token is old enough.
-export default function FormSubscribe({ newsletter, className }) {
+export default function FormSubscribe({ newsletter, className, isSplit = false }) {
 	const { slug, texts, hasPendingHint } = newsletter;
 	const [state, action, isPending] = useActionState(subscribe, null);
 	const [isWaiting, setIsWaiting] = useState(false);
@@ -77,7 +77,14 @@ export default function FormSubscribe({ newsletter, className }) {
 			<div aria-hidden="true" className="absolute -left-[10000px] size-px overflow-hidden">
 				<input type="text" name="website" tabIndex={-1} autoComplete="off" />
 			</div>
-			<div className="flex items-center gap-1.5 rounded-xl bg-background p-1.5 shadow-border transition-shadow duration-150 focus-within:shadow-border-hover focus-within:ring-3 focus-within:ring-ring/25">
+			<div
+				className={cn(
+					"flex items-center",
+					isSplit
+						? "gap-2"
+						: "gap-1.5 rounded-xl bg-background p-1.5 shadow-border transition-shadow duration-150 focus-within:shadow-border-hover focus-within:ring-3 focus-within:ring-ring/25"
+				)}
+			>
 				<input
 					type="email"
 					name="email"
@@ -85,9 +92,23 @@ export default function FormSubscribe({ newsletter, className }) {
 					autoComplete="email"
 					placeholder={newsletter.emailPlaceholder ?? "you@example.com"}
 					aria-label="Email"
-					className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-base outline-none placeholder:text-muted-foreground"
+					className={cn(
+						"h-9 min-w-0 flex-1 outline-none placeholder:text-muted-foreground",
+						isSplit
+							? "rounded-[4px] bg-[oklch(0.286_0.011_253.457)] px-3 text-[13px] text-foreground focus-visible:ring-2 focus-visible:ring-white/25"
+							: "bg-transparent px-2.5 text-base"
+					)}
 				/>
-				<Button type="submit" disabled={isPending || isWaiting} className="h-9 min-w-24 rounded-md px-4">
+				<Button
+					type="submit"
+					disabled={isPending || isWaiting}
+					className={cn(
+						"h-9",
+						isSplit
+							? "min-w-[92px] rounded-[6px] bg-[#fbfcfc] px-2.5 text-base font-normal text-[#111212] hover:bg-white"
+							: "min-w-24 rounded-md px-4"
+					)}
+				>
 					{isPending || isWaiting ? <Loader2 className="animate-spin" /> : texts.subscribe}
 				</Button>
 			</div>
