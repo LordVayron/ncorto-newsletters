@@ -133,6 +133,7 @@ test("the API gives the values in effect and what was changed", () => {
 		spacing: "comfortable",
 		emailAlign: "center",
 		textDirection: "ltr",
+		imageBackdrop: "white",
 	});
 	assert.deepEqual(getThemeSummary({ theme: { preset: "swiss", radius: "large" } }), {
 		id: "swiss",
@@ -397,4 +398,17 @@ test("the dashboard's swatches paint each mode's colors, MailCheap's own being t
 	const mailcheap = getSwatchColors(resolveTheme(null));
 	assert.equal(mailcheap.light.background, "var(--background)");
 	assert.equal(mailcheap.dark.accent, "var(--primary)");
+});
+
+test("pictures get a white backdrop on dark pages unless the theme takes it away", () => {
+	assert.equal(getThemeVariables(resolveTheme({ preset: "midnight" }))["--image-backdrop"], "#ffffff");
+	const none = { preset: "midnight", imageBackdrop: "none" };
+	assert.equal(getThemeVariables(resolveTheme(none))["--image-backdrop"], "transparent");
+	assert.equal(getThemeVariables(resolveTheme(none), "light")["--image-backdrop"], "transparent");
+	assert.equal(getThemeVariables(resolveTheme({ preset: "mailcheap", imageBackdrop: "none" }))["--image-backdrop"], "transparent", "MailCheap's own dark mode too");
+	assert.deepEqual(normalizeTheme({ preset: "midnight", imageBackdrop: "white" }), { preset: "midnight" }, "the preset's own");
+	assert.deepEqual(normalizeTheme({ preset: "midnight", imageBackdrop: "url(x)" }), { preset: "midnight" });
+	assert.deepEqual(mergeTheme(none, { imageBackdrop: null }), { preset: "midnight" });
+	assert.deepEqual(getThemeOutput(none).customized, ["imageBackdrop"]);
+	assert.equal(getThemeOutput(none).imageBackdrop, "none");
 });
