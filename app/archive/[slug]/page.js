@@ -1,15 +1,13 @@
 import { notFound } from "next/navigation";
-import AvatarNewsletter from "@/components/AvatarNewsletter";
-import CardIssue from "@/components/CardIssue";
+import BackgroundCovers from "@/components/BackgroundCovers";
+import CardCover from "@/components/CardCover";
 import FormSubscribe from "@/components/FormSubscribe";
-import LinksSocial from "@/components/LinksSocial";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
 import { loadArchiveAuthor } from "@/lib/archive-author";
-import { countReaders, getArchiveNewsletter, listArchiveIssues, toSubscribePitch, withIndexing } from "@/lib/archive-data";
+import { getArchiveNewsletter, listArchiveIssues, toSubscribePitch, withIndexing } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getHomeSeo } from "@/lib/archive-seo";
-import { getTextUnderForm } from "@/lib/reader-texts";
-import { cn } from "@/lib/utils";
+import { splitWordmark } from "@/lib/issue-headlines";
 
 export const revalidate = 3600;
 
@@ -28,93 +26,48 @@ export default async function ArchivePage({ params }) {
 	const newsletter = await getArchiveNewsletter((await params).slug);
 	if (!newsletter) notFound();
 
-	const [issues, readers, author] = await Promise.all([
-		listArchiveIssues(newsletter),
-		countReaders(newsletter),
-		loadArchiveAuthor(newsletter),
-	]);
+	const [issues, author] = await Promise.all([listArchiveIssues(newsletter), loadArchiveAuthor(newsletter)]);
 	const urls = getArchiveUrls(newsletter);
 	const pitch = toSubscribePitch(newsletter);
-	const pinned = issues.filter((issue) => issue.archivePinned);
-	const latest = pinned.length > 0 ? null : issues[0];
-	const rest = pinned.length > 0 ? issues.filter((issue) => !issue.archivePinned) : issues.slice(1);
+	const ordered = [...issues.filter((issue) => issue.archivePinned), ...issues.filter((issue) => !issue.archivePinned)];
+	const { before, mark, after } = splitWordmark(newsletter.name);
 
 	return (
 		<>
 			<ScriptJsonLd data={getHomeSeo(newsletter, undefined, author).jsonLd} />
-			<section className="relative isolate overflow-hidden">
-				<div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-dots" />
-				<div className="mx-auto flex max-w-2xl flex-col items-center px-5 pt-16 pb-14 text-center sm:pt-24 sm:pb-20">
-					<AvatarNewsletter
-						newsletter={newsletter}
-						size={72}
-						className="rounded-2xl shadow-[0_8px_24px_-8px_rgb(0_0_0/0.25)] animate-enter"
-					/>
-					<h1 style={{ "--stagger": 1 }} className="mt-6 text-4xl font-theme-heading animate-enter sm:text-5xl">
-						{newsletter.name}
+			<section className="relative isolate -mt-20">
+				<BackgroundCovers covers={ordered.slice(0, 12).map((issue) => issue.thumbnailUrl)} />
+				<div className="mx-auto flex max-w-2xl flex-col items-center px-5 pt-[248px] pb-[240px] text-center max-md:pt-32 max-md:pb-32">
+					<h1 className="font-theme-heading text-[clamp(3.75rem,11vw,6.75rem)] leading-[0.85] tracking-[-0.03em] text-foreground animate-enter">
+						{before}
+						{mark && <span className="text-primary italic">{mark}</span>}
+						{after}
 					</h1>
 					{newsletter.description && (
 						<p
-							style={{ "--stagger": 2 }}
-							className="mt-4 max-w-xl text-lg text-muted-foreground text-balance animate-enter"
+							style={{ "--stagger": 1 }}
+							className="mt-8 max-w-[544px] text-[17px] leading-[23.8px] font-[450] tracking-[0.0025em] text-balance text-foreground/70 animate-enter"
 						>
 							{newsletter.description}
 						</p>
 					)}
-					<div
-						id="subscribe"
-						style={{ "--stagger": 3 }}
-						className="mt-8 w-full max-w-md scroll-mt-24 animate-enter"
-					>
-						<FormSubscribe newsletter={pitch} />
-					</div>
-					<div style={{ "--stagger": 4 }} className="mt-4 flex flex-col items-center gap-4 animate-enter">
-						<p className="text-sm text-muted-foreground tabular-nums">{getTextUnderForm(pitch.texts, readers)}</p>
-						<LinksSocial links={newsletter.socialLinks} />
+					<div id="subscribe" style={{ "--stagger": 2 }} className="mt-8 w-full max-w-[384px] scroll-mt-24 animate-enter">
+						<FormSubscribe newsletter={pitch} isSplit />
 					</div>
 				</div>
 			</section>
 
-			{pinned.length > 0 && (
-				<section style={{ "--stagger": 5 }} className={cn("mx-auto max-w-5xl px-5 animate-enter", rest.length === 0 && "pb-24")}>
-					<h2 className="mb-6 text-sm font-medium text-muted-foreground">Featured</h2>
-					<ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-						{pinned.map((issue, index) => (
+			{ordered.length > 0 && (
+				<section className="mx-auto max-w-[1432px] px-4 pb-32">
+					<ol className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+						{ordered.map((issue, index) => (
 							<li key={issue._id.toString()}>
-								<CardIssue
+								<CardCover
 									issue={issue}
 									newsletter={newsletter}
 									href={urls.post(issue.archiveSlug)}
-									isEager={index === 0}
+									isEager={index < 4}
 								/>
-							</li>
-						))}
-					</ol>
-				</section>
-			)}
-
-			{latest && (
-				<section style={{ "--stagger": 5 }} className={cn("mx-auto max-w-5xl px-5 animate-enter", rest.length === 0 && "pb-24")}>
-					<h2 className="mb-4 text-sm font-medium text-muted-foreground">Latest issue</h2>
-					<CardIssue
-						issue={latest}
-						newsletter={newsletter}
-						href={urls.post(latest.archiveSlug)}
-						isFeatured
-						isEager
-					/>
-				</section>
-			)}
-
-			{rest.length > 0 && (
-				<section className="mx-auto max-w-5xl px-5 pt-20 pb-24">
-					<h2 className="mb-6 border-b border-border/60 pb-4 text-sm font-medium text-muted-foreground">
-						All issues
-					</h2>
-					<ol className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-						{rest.map((issue) => (
-							<li key={issue._id.toString()}>
-								<CardIssue issue={issue} newsletter={newsletter} href={urls.post(issue.archiveSlug)} />
 							</li>
 						))}
 					</ol>
