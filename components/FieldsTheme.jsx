@@ -11,6 +11,7 @@ import {
 	COLOR_GROUPS,
 	EMAIL_ALIGN_OPTIONS,
 	HEADING_WEIGHTS,
+	IMAGE_BACKDROP_OPTIONS,
 	RADIUS_OPTIONS,
 	SHADOW_OPTIONS,
 	SPACING_OPTIONS,
@@ -227,6 +228,29 @@ export default function FieldsTheme({ values, onChange, shownMode, onModeEdit, o
 					}))}
 				/>
 			</Group>
+			<Group label="Picture background">
+				<Segmented
+					label="Picture background"
+					value={values.imageBackdrop}
+					onChange={(imageBackdrop) => set("imageBackdrop", imageBackdrop)}
+					options={IMAGE_BACKDROP_OPTIONS.map((backdrop) => ({
+						value: backdrop,
+						label: OPTION_LABELS[backdrop],
+						content: (
+							<span className="flex items-center gap-2 text-sm font-medium">
+								<span
+									aria-hidden="true"
+									className={cn(
+										"size-4 rounded-[3px] shadow-[inset_0_0_0_1.5px_currentColor]",
+										backdrop === "white" ? "bg-white" : "bg-transparent"
+									)}
+								/>
+								{OPTION_LABELS[backdrop]}
+							</span>
+						),
+					}))}
+				/>
+			</Group>
 			<Group
 				label="Alignment"
 				action={
@@ -421,6 +445,7 @@ const OPTION_LABELS = {
 	center: "Center",
 	ltr: "Left to right",
 	rtl: "Right to left",
+	white: "White",
 };
 const CORNER_PREVIEWS = { none: "0px", small: "3px", medium: "6px", large: "9px", full: "14px" };
 const SHADOW_PREVIEWS = {
