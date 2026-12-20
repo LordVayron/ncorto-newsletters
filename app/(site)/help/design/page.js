@@ -67,7 +67,7 @@ export default function DesignPage() {
 					<strong>Spacing</strong>: the line height and the space between paragraphs.
 				</li>
 				<li>
-					<strong>Picture background</strong>: what&apos;s behind pictures on your website in dark mode. White keeps transparent
+					<strong>Picture background</strong>: what&apos;s behind pictures on your website and in your emails in dark mode. White keeps transparent
 					pictures drawn for a white page visible. None shows them as they are, for pictures made to sit on any background.
 				</li>
 				<li>

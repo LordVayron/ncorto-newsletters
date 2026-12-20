@@ -59,6 +59,17 @@ test("an email in one mode for everyone is written in it, with nothing for mail 
 	assert.doesNotMatch(light, /prefers-color-scheme|\.body img \{ [^}]*background/);
 });
 
+test("a theme without the white backdrop leaves pictures as they are in dark emails", () => {
+	const adaptive = render({ preset: "midnight" }).html;
+	assert.match(adaptive, /^\.body img \{ background: #ffffff; \}$/m, "mail apps in dark mode give pictures the white backdrop");
+	const without = render({ preset: "midnight", imageBackdrop: "none" }).html;
+	assert.doesNotMatch(without, /\.body img \{ [^}]*background/);
+	assert.equal(without, adaptive.replace("\n.body img { background: #ffffff; }", ""), "nothing else changes");
+	const dark = render({ preset: "garden", appearance: "dark", imageBackdrop: "none" }).html;
+	assert.doesNotMatch(dark, /\.body img \{ [^}]*background/, "an email in dark mode for everyone neither");
+	assert.match(dark, /\.body img \{ max-width: 100%; height: auto; border-radius: \d+px; \}/);
+});
+
 test("previews show an email as a mail app in light mode does, and the customizer in the mode it shows", () => {
 	const { html } = render({ preset: "midnight" });
 	assert.equal(withEmailMode(html, "light"), html.replace("@media (prefers-color-scheme: dark) {", "@media not all {"));
