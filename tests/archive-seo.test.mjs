@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
 import { INDEXED_WEBSITE, getAuthorSeo, getHomeSeo, getIssueSeo, getShareImage, isWebsiteIndexed } from "../lib/archive-seo.js";
+import { LANGUAGE_CODES, getOpenGraphLocale } from "../lib/languages.js";
 
 const APP = "https://mailcheap.test";
 const newsletter = {
@@ -37,6 +38,18 @@ test("issues point search engines at the archive's domain", () => {
 	assert.equal(metadata.twitter.card, "summary_large_image");
 	assert.equal(metadata.twitter.creator, "@example");
 	assert.deepEqual(metadata.icons, { icon: "/logos/field-notes.webp" });
+});
+
+test("pages say the newsletter's language, English when it has none", () => {
+	const spanish = { ...newsletter, language: "es" };
+	for (const seo of [getHomeSeo(spanish, APP), getIssueSeo(spanish, issue, APP), getAuthorSeo(spanish, APP)]) {
+		assert.equal(seo.metadata.openGraph.locale, "es_LA");
+		assert.equal(seo.jsonLd.inLanguage, "es");
+	}
+	const { metadata, jsonLd } = getHomeSeo(newsletter, APP);
+	assert.equal(metadata.openGraph.locale, "en_US");
+	assert.equal(jsonLd.inLanguage, "en");
+	for (const code of LANGUAGE_CODES) assert.match(getOpenGraphLocale(code), new RegExp(`^${code}_[A-Z]{2}$`));
 });
 
 test("share images are the issue's own picture, or a generated card", () => {
