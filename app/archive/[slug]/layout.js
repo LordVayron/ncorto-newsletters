@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import FooterArchive from "@/components/FooterArchive";
 import HeaderArchive from "@/components/HeaderArchive";
 import ProviderSubscribe from "@/components/ProviderSubscribe";
+import { LangForced } from "@/components/ProviderTheme";
 import ScriptBotId from "@/components/ScriptBotId";
 import ScriptWebsiteAnalytics from "@/components/ScriptWebsiteAnalytics";
 import ScriptWebsiteCode from "@/components/ScriptWebsiteCode";
@@ -10,6 +11,7 @@ import { countReaders, getArchiveNewsletter, toSubscribePitch } from "@/lib/arch
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { BOTID_WEBSITE, isBotIdEnabled } from "@/lib/bot-check";
 import { getAppHost, getSharedDomain } from "@/lib/config";
+import { readLanguage } from "@/lib/languages";
 import { getOwnDomain, getWebsiteAnalytics } from "@/lib/website-analytics";
 
 export default async function ArchiveLayout({ children, params }) {
@@ -22,14 +24,16 @@ export default async function ArchiveLayout({ children, params }) {
 	const analytics = getWebsiteAnalytics(newsletter, { host, ...domains });
 	const ownDomain = getOwnDomain(newsletter, domains);
 	const pitch = toSubscribePitch(newsletter);
+	const language = readLanguage(newsletter.language);
 
 	return (
 		<ProviderSubscribe newsletter={pitch} readers={readers}>
+			<LangForced language={language} />
 			<StyleTheme theme={newsletter.theme} />
 			{isBotIdEnabled() && <ScriptBotId protect={BOTID_WEBSITE} />}
 			{analytics && <ScriptWebsiteAnalytics analytics={analytics} />}
 			{newsletter.customCode && ownDomain && <ScriptWebsiteCode ownDomain={ownDomain} />}
-			<div className="flex min-h-dvh flex-col">
+			<div lang={language} className="flex min-h-dvh flex-col">
 				<HeaderArchive newsletter={newsletter} indexHref={index} />
 				<main className="flex-1">{children}</main>
 				<FooterArchive newsletter={newsletter} indexHref={index} />

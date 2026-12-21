@@ -71,3 +71,21 @@ export function DirForced() {
 		/>
 	);
 }
+
+// A newsletter's language on the document, for browsers and search engines. The root layout says English and can't read
+// the newsletter without rendering every page on request. Same before-paint script pattern as ModeForced.
+export function LangForced({ language }) {
+	useEffect(() => {
+		document.documentElement.lang = language;
+		return () => {
+			document.documentElement.lang = "en";
+		};
+	}, [language]);
+	return (
+		<script
+			type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+			suppressHydrationWarning
+			dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(language)}` }}
+		/>
+	);
+}

@@ -63,7 +63,8 @@ export default function NewslettersPage() {
 					<strong>Language</strong>: the language of the words MailCheap adds for your readers. That&apos;s the footer of every
 					email with its Unsubscribe link, Read online and the byline, the built-in confirmation and last-chance emails, the
 					pages their links open, like the one that confirms they unsubscribed, and on your website, each issue&apos;s byline,
-					date and share buttons and the email field&apos;s example address. What you write stays as you wrote it. A new
+					date and share buttons and the email field&apos;s example address. It also tells browsers and
+					search engines which language your website is in. What you write stays as you wrote it. A new
 					newsletter starts in your browser&apos;s language, else English. Pick another by typing its name, in English or in its
 					own words. Picking {RTL_NAMES} turns your{" "}
 					<Link href={getHelpHref("design", "customize")}>text direction</Link> to right to left, and another language back to left
