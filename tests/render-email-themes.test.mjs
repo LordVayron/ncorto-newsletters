@@ -137,3 +137,18 @@ test("editor pictures take the theme's corners; designed HTML emails keep their 
 	const designed = { format: "html", html: "<html><body><p>Hi</p></body></html>", subject: "Hi" };
 	assert.equal(renderEmail({ ...designed, newsletter: { name: "N", theme: { preset: "midnight" } } }).html, renderEmail({ ...designed, newsletter: { name: "N" } }).html);
 });
+
+test("headings go out at the website's sizes: titles and categories large and centered, subtitles at the start", () => {
+	const html = [
+		'<h2>Title</h2><h3>What happened</h3><p>Text</p><hr><h3>News</h3><p>Text</p><img src="https://cdn.example.com/a.png" alt=""><h3>Markets</h3>',
+		'<div data-html-block="">&lt;h2 style="text-align:left;font-size:40px"&gt;Done&lt;/h2&gt;</div>',
+	].join("");
+	const email = renderEmail({ format: "rich", html, subject: "Hi", newsletter: { name: "N" } });
+	assert.match(email.html, /<h2 style="font-size:36px;line-height:1\.2;text-align:center;">Title/);
+	assert.match(email.html, /<h3 style="font-size:28px;line-height:1\.25;">What happened/);
+	assert.match(email.html, /<h3 style="font-size:32px;[^"]*text-align:center;[^"]*">News/);
+	assert.match(email.html, /<h3 style="font-size:32px;[^"]*text-align:center;[^"]*">Markets/);
+	// A heading's own style comes last, so it wins.
+	assert.match(email.html, /<h2 style="font-size:36px;line-height:1\.2;text-align:center;text-align:left;font-size:40px;?">Done/);
+	assert.match(email.text, /Title\n\nWhat happened\n\nText/);
+});
