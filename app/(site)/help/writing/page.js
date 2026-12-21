@@ -117,7 +117,7 @@ export default function WritingPage() {
 
 			<h2 id="pictures">Pictures</h2>
 			<p>
-				Paste a picture, drop it in the editor, or type <kbd>/</kbd> and pick Image to upload one or use one you uploaded before. PNG,
+				Paste a picture or a Giphy link, drop a picture in the editor, or type <kbd>/</kbd> and pick Image to upload one or use one you uploaded before. PNG,
 				JPEG, GIF and WebP work, under 4 MB. Wider pictures are resized to 1,200 pixels. A picture shows at once and uploads in the
 				background, and its address never changes, so sent emails keep showing it.
 			</p>

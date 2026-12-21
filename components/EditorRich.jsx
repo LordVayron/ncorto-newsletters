@@ -4,6 +4,7 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useState } from "
 import { EditorContent, useEditor } from "@tiptap/react";
 import FileHandler from "@tiptap/extension-file-handler";
 import { Placeholder } from "@tiptap/extensions";
+import { TextSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import { CalloutBlock } from "@/components/BlockCallout";
 import { HtmlBlock, editHtmlBlock } from "@/components/BlockHtml";
@@ -26,6 +27,7 @@ import { ImageAligned } from "@/lib/editor-image";
 import { MergeTags, setEditorFields } from "@/lib/editor-merge-tags";
 import { Problems, findDocProblems, findProblem, revealProblem, setProblemSegments } from "@/lib/editor-problems";
 import { UndoDelete } from "@/lib/editor-undo-delete";
+import { fetchGiphyFile, getGiphySmallUrl, readGiphyLink } from "@/lib/giphy";
 import { fieldTag } from "@/lib/merge-tags";
 import { toast } from "@/lib/toast";
 import { IMAGE_TYPES, IMAGE_TYPE_ERROR, getDisplaySize, prepareImage, uploadImage } from "@/lib/upload-image";
@@ -131,6 +133,14 @@ export default function EditorRich({
 				const isLinkShortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
 				if (!isLinkShortcut || view.state.selection.empty || findButton(view.state)) return false;
 				setIsEditingLink(true);
+				return true;
+			},
+			// Over selected words, a Giphy link becomes their link, as any other does.
+			handlePaste: (view, event) => {
+				const link = event.clipboardData?.getData("text/plain") ?? "";
+				const id = event.clipboardData?.files.length ? null : readGiphyLink(link);
+				if (!id || !view.state.selection.empty || findButton(view.state)) return false;
+				insertGiphy(editor, id, link.trim());
 				return true;
 			},
 			// The file handler takes pictures and passes on any other file, which would vanish without a word.
@@ -266,6 +276,32 @@ async function insertImages(editor, files, position) {
 				updateImages(editor, previewUrl, (tr, pos, _attrs, size) => tr.delete(pos, pos + size));
 				toast.error(error.message);
 			});
+	}
+}
+
+// Shows Giphy's copy at once, then the account's own once it's uploaded. link: what was pasted, which comes back when the
+// GIF can't be fetched.
+async function insertGiphy(editor, id, link) {
+	const src = getGiphySmallUrl(id);
+	editor
+		.chain()
+		.focus()
+		.insertContent({ type: "image", attrs: { src, alt: "" } })
+		// Left selected, the GIF would go with the next words typed.
+		.command(({ tr }) => {
+			const { to } = tr.selection;
+			if (!tr.doc.resolve(to).nodeAfter) tr.insert(to, editor.schema.nodes.paragraph.create());
+			if (tr.doc.resolve(to).nodeAfter.isTextblock) tr.setSelection(TextSelection.create(tr.doc, to + 1));
+			return true;
+		})
+		.run();
+	try {
+		const image = await prepareImage(await fetchGiphyFile(id));
+		const url = await uploadImage(image.file);
+		updateImages(editor, src, (tr, pos, attrs) => tr.setNodeMarkup(pos, undefined, { ...attrs, ...getDisplaySize(image), src: url }));
+	} catch (error) {
+		updateImages(editor, src, (tr, pos, _attrs, size) => tr.replaceWith(pos, pos + size, editor.schema.nodes.paragraph.create(null, editor.schema.text(link))));
+		toast.error(error.message);
 	}
 }
 
