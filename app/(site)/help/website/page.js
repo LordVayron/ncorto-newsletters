@@ -2,6 +2,7 @@ import Link from "next/link";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
+import { FEED_ISSUES } from "@/lib/archive-feed";
 import { INDEXED_WEBSITE } from "@/lib/archive-seo";
 import { isBotIdEnabled } from "@/lib/bot-check";
 import { LIMITS, getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
@@ -55,6 +56,11 @@ export default function WebsitePage() {
 				Search engines index your website, from a sitemap of your issues, once you&apos;ve sent {INDEXED_WEBSITE.issues} issues to{" "}
 				{formatNumber(INDEXED_WEBSITE.readers)} people or more{isCloud() && " on a paid plan"}
 				{hasOwnHost && ", and from your first issue on your own domain"}. Until then, its pages ask them to stay out.
+			</p>
+			<p id="rss">
+				Readers can follow your website in an RSS app like Feedly, and tools like Zapier can act on each new issue: its feed is at{" "}
+				<code>/rss.xml</code> and has your last {FEED_ISSUES} issues, each with its title, description, picture and a link to its page.
+				Unlisted and email-only issues stay out of it.
 			</p>
 			<p>
 				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails, on the{" "}

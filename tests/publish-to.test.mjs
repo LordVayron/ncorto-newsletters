@@ -92,14 +92,16 @@ const load = (user, id) => m.Campaign.findOne({ accountId: user.accountId, _id: 
 const countMessages = (user, id) => m.Message.countDocuments({ accountId: user.accountId, campaignId: id });
 const emailsSent = async (user) => (await m.Account.findById(user.accountId).lean()).usage?.emailsSent ?? 0;
 
-// What a visitor gets: whether the issue's page renders, and whether the home page and sitemap list it.
+// What a visitor gets: whether the issue's page renders, and whether the home page, sitemap and feed list it.
 async function visit(user, archiveSlug) {
 	const { slug } = user.newsletter;
 	const params = (more = {}) => ({ params: Promise.resolve({ slug, ...more }) });
 	const sitemap = await m.sitemapRoute.GET(new Request(`https://${slug}.${SHARED_DOMAIN}/sitemap.xml`), params());
+	const feed = await m.rssRoute.GET(new Request(`https://${slug}.${SHARED_DOMAIN}/rss.xml`), params());
 	return {
 		page: !(await catchNotFound(m.issuePage(params({ post: archiveSlug })))),
 		inSitemap: sitemap.status === 200 && (await sitemap.text()).includes(`/p/${archiveSlug}<`),
+		inFeed: feed.status === 200 && (await feed.text()).includes(`/p/${archiveSlug}<`),
 	};
 }
 
@@ -112,6 +114,7 @@ before(async () => {
 		homePage: (await import("../app/archive/[slug]/page.js")).default,
 		issuePage: (await import("../app/archive/[slug]/p/[post]/page.js")).default,
 		sitemapRoute: await import("../app/archive/[slug]/sitemap/route.js"),
+		rssRoute: await import("../app/archive/[slug]/rss/route.js"),
 		slugRoute: await import("../app/p/[slug]/route.js"),
 		scheduling: await import("../lib/scheduling.js"),
 		Account: (await import("../models/Account.js")).default,
@@ -138,7 +141,7 @@ describe("web only", () => {
 		assert.equal(await countMessages(user, id), 0, "no email was made");
 		assert.equal(campaign.stats.recipients, 0);
 		assert.equal(await emailsSent(user), before, "the plan's emails are untouched");
-		assert.deepEqual(await visit(user, "web-notes"), { page: true, inSitemap: true });
+		assert.deepEqual(await visit(user, "web-notes"), { page: true, inSitemap: true, inFeed: true });
 
 		const viaApi = await callApi("GET", `/api/v1/campaigns/${id}`, { key: user.key });
 		assert.equal(viaApi.body.publishTo, "web");
@@ -154,7 +157,7 @@ describe("web only", () => {
 		const scheduledAt = new Date(Date.now() + 60 * 60 * 1000);
 		assert.deepEqual(await as(user, () => m.campaigns.scheduleCampaign(id, { scheduledAt: scheduledAt.toISOString() })), { ok: true });
 		assert.equal((await load(user, id)).status, "scheduled");
-		assert.deepEqual(await visit(user, "later"), { page: false, inSitemap: false }, "a scheduled issue isn't live yet");
+		assert.deepEqual(await visit(user, "later"), { page: false, inSitemap: false, inFeed: false }, "a scheduled issue isn't live yet");
 
 		await m.Campaign.updateOne({ accountId: user.accountId, _id: id }, { $set: { scheduledAt: new Date(Date.now() - 1000) } });
 		const { scheduledAt: due } = await load(user, id);
@@ -162,7 +165,7 @@ describe("web only", () => {
 		assert.equal(result.started, true, JSON.stringify(result));
 		assert.equal((await load(user, id)).status, "sent");
 		assert.equal(await countMessages(user, id), 0);
-		assert.deepEqual(await visit(user, "later"), { page: true, inSitemap: true });
+		assert.deepEqual(await visit(user, "later"), { page: true, inSitemap: true, inFeed: true });
 	});
 
 	test("needs the website on", async () => {
@@ -187,8 +190,8 @@ describe("email only", () => {
 		const campaign = await load(user, id);
 		assert.equal(campaign.status, "sending");
 		assert.equal(await countMessages(user, id), 3, "every contact gets it");
-		assert.deepEqual(await visit(user, "on-the-web"), { page: true, inSitemap: true }, "the website is live");
-		assert.deepEqual(await visit(user, "inbox-only"), { page: false, inSitemap: false });
+		assert.deepEqual(await visit(user, "on-the-web"), { page: true, inSitemap: true, inFeed: true }, "the website is live");
+		assert.deepEqual(await visit(user, "inbox-only"), { page: false, inSitemap: false, inFeed: false });
 		const appLink = await m.slugRoute.GET(new Request("http://localhost:3000/p/inbox-only"), { params: Promise.resolve({ slug: "inbox-only" }) });
 		assert.equal(appLink.status, 404);
 
@@ -217,7 +220,7 @@ describe("email only", () => {
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(id, {})), { ok: true });
 		const sent = await load(user, id);
 		assert.equal(await countMessages(user, id), 3);
-		assert.deepEqual(await visit(user, sent.archiveSlug), { page: true, inSitemap: true });
+		assert.deepEqual(await visit(user, sent.archiveSlug), { page: true, inSitemap: true, inFeed: true });
 	});
 });
 
@@ -233,7 +236,7 @@ describe("removing an issue from the website", () => {
 		const id = await draft(user, { subject: "Both ways" });
 		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(id, {})), { ok: true });
 		assert.deepEqual(await as(user, () => m.campaigns.toggleArchivePin(id)), { ok: true });
-		assert.deepEqual(await visit(user, "both-ways"), { page: true, inSitemap: true });
+		assert.deepEqual(await visit(user, "both-ways"), { page: true, inSitemap: true, inFeed: true });
 
 		assert.deepEqual(await as(user, () => m.campaigns.unpublishCampaign(id)), { ok: true, deleted: false });
 		const campaign = await load(user, id);
@@ -241,8 +244,8 @@ describe("removing an issue from the website", () => {
 		assert.equal(campaign.publishTo, "email");
 		assert.equal(campaign.archivePinned, false);
 		assert.equal(campaign.archiveSlug, "both-ways", "its address stays taken, so no other issue shows up at its old links");
-		assert.deepEqual(await visit(user, "both-ways"), { page: false, inSitemap: false });
-		assert.deepEqual(await visit(user, "still-online"), { page: true, inSitemap: true }, "the website stays live with its other issues");
+		assert.deepEqual(await visit(user, "both-ways"), { page: false, inSitemap: false, inFeed: false });
+		assert.deepEqual(await visit(user, "still-online"), { page: true, inSitemap: true, inFeed: true }, "the website stays live with its other issues");
 		const appLink = await m.slugRoute.GET(new Request("http://localhost:3000/p/both-ways"), { params: Promise.resolve({ slug: "both-ways" }) });
 		assert.equal(appLink.status, 404);
 		const newsletter = await m.Newsletter.findOne({ accountId: user.accountId, _id: user.newsletter.id }).lean();
@@ -269,7 +272,7 @@ describe("removing an issue from the website", () => {
 		assert.equal((await callApi("GET", `/api/v1/campaigns/${id}`, { key: user.key })).status, 404);
 		const listed = await callApi("GET", "/api/v1/campaigns", { key: user.key });
 		assert.ok(!listed.body.campaigns.some((item) => item.id === id), "it left the list");
-		assert.deepEqual(await visit(user, "only-online"), { page: false, inSitemap: false });
+		assert.deepEqual(await visit(user, "only-online"), { page: false, inSitemap: false, inFeed: false });
 		assert.equal(await isWebsiteLive(user), false, "as before its first issue, it answers as if it were off");
 	});
 
@@ -290,6 +293,6 @@ describe("removing an issue from the website", () => {
 		assert.equal((await callApi("POST", `/api/v1/campaigns/${live}/unpublish`, { key: stranger.key })).status, 404);
 		assert.match((await as(stranger, () => m.campaigns.unpublishCampaign(live))).error, /not found/i);
 		assert.equal((await load(user, live)).status, "sent");
-		assert.deepEqual(await visit(user, "mine-to-remove"), { page: true, inSitemap: true });
+		assert.deepEqual(await visit(user, "mine-to-remove"), { page: true, inSitemap: true, inFeed: true });
 	});
 });
