@@ -226,6 +226,15 @@ export default function WritingPage() {
 				them instead. Where the HTML sets no font or color, your website shows the block in its own.
 			</p>
 
+			<h2 id="votes">Votes on an issue</h2>
+			<p>
+				To ask readers what they thought of an issue, end it with one link per answer, like 🔥, 👍 and 👎. Each leads to your
+				website&apos;s <code>/thanks</code> page with its own ending: <code>/thanks?vote=great</code>, <code>/thanks?vote=good</code>{" "}
+				and <code>/thanks?vote=bad</code>. The page thanks them and shows your latest issues, and the campaign&apos;s report counts
+				the readers who clicked each link. Put the links in a{" "}
+				<Link href={getHelpHref("writing", "sections")}>section for emails only</Link>: clicks on your website aren&apos;t counted.
+			</p>
+
 			<h2 id="moving-blocks">Moving blocks</h2>
 			<p>
 				With a mouse, a grip appears to the left of the paragraph, heading, list, picture, box, button, HTML block or section under the pointer. Drag
