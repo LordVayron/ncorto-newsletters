@@ -122,6 +122,7 @@ describe("hosts", () => {
 
 		assert.deepEqual(outcome(await visit("https://weekly.mailcheap.ai/")), { rewrite: "/archive/weekly" });
 		assert.deepEqual(outcome(await visit("https://weekly.mailcheap.ai/p/first-issue")), { rewrite: "/archive/weekly/p/first-issue" });
+		assert.deepEqual(outcome(await visit("https://weekly.mailcheap.ai/thanks?vote=great")), { rewrite: "/archive/weekly/thanks" });
 		assert.deepEqual(outcome(await visit("https://weekly.mailcheap.ai/unsubscribe?token=t")), { next: true });
 		for (const path of ["/signin", "/api/auth/get-session", "/api/uploads", "/campaigns", "/mcp", "/api/v1/newsletters"]) {
 			assert.deepEqual(outcome(await visit(`https://weekly.mailcheap.ai${path}`)), { status: 404 }, path);
