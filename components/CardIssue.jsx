@@ -1,6 +1,6 @@
-import Image from "next/image";
 import BadgeDate from "@/components/BadgeDate";
 import BadgeViews from "@/components/BadgeViews";
+import ImageReveal from "@/components/ImageReveal";
 import { getIssueDate } from "@/lib/archive-issues";
 import { getShareCardUrl } from "@/lib/archive-seo";
 import { resolveTheme } from "@/lib/themes";
@@ -62,7 +62,7 @@ function ImageIssue({ issue, newsletter, sizes, isEager }) {
 	return (
 		<div className="relative aspect-[1200/630] overflow-hidden rounded-xl bg-muted outline -outline-offset-1 outline-foreground/10">
 			{cards.map(({ src, className }, index) => (
-				<Image
+				<ImageReveal
 					key={src}
 					src={src}
 					alt=""
@@ -72,7 +72,7 @@ function ImageIssue({ issue, newsletter, sizes, isEager }) {
 					loading={isEager && index === 0 ? "eager" : "lazy"}
 					fetchPriority={isEager && index === 0 ? "high" : "auto"}
 					className={cn(
-						"object-cover transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-safe:group-hover:scale-[1.03]",
+						"object-cover motion-safe:group-hover:scale-[1.03]",
 						className
 					)}
 				/>

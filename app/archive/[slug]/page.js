@@ -67,6 +67,7 @@ export default async function ArchivePage({ params }) {
 									newsletter={newsletter}
 									href={urls.post(issue.archiveSlug)}
 									isEager={index < 4}
+									stagger={index % 4}
 								/>
 							</li>
 						))}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatRate } from "../lib/format.js";
-import { firstImageUrl, isOptimizableImage } from "../lib/thumbnail.js";
+import { firstImageUrl, isOptimizableImage, toResizedImage } from "../lib/thumbnail.js";
 
 test("only local and Blob pictures go through Next's resizer", () => {
 	assert.equal(isOptimizableImage("/authors/jane.jpg"), true);
@@ -17,6 +17,14 @@ test("pictures on the images CDN go through it too, once IMAGES_CDN_URL names it
 	assert.equal(isOptimizableImage("https://cdn.example.com.evil.test/accounts/a.png", env), false);
 	assert.equal(isOptimizableImage("https://images.example.com/accounts/a.png", env), false);
 	assert.equal(isOptimizableImage("https://cdn.example.com/accounts/a.png", {}), false);
+});
+
+test("a resized picture keeps other hosts and animations as they are", () => {
+	const upload = "https://abc123.public.blob.vercel-storage.com/a/cover 1.png";
+	assert.equal(toResizedImage(upload, 384), `/_next/image?url=${encodeURIComponent(upload)}&w=384&q=75`);
+	assert.equal(toResizedImage("https://images.example.com/a.png", 384), "https://images.example.com/a.png");
+	const gif = "https://abc123.public.blob.vercel-storage.com/a/b.gif";
+	assert.equal(toResizedImage(gif, 384), gif);
 });
 
 test("the first real image of an issue becomes its thumbnail", () => {

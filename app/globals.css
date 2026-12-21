@@ -1129,6 +1129,35 @@ html:has([data-campaign-steps], [data-automation-canvas], [data-website-editor])
   }
 }
 
+/* A picture waiting to load (components/ImageReveal.jsx), then settling into its frame. --stagger: its place in a row.
+   Hidden only where scripts run, so it can always come back. */
+@layer components {
+  .reveal {
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0, 0, 1) calc(var(--stagger, 0) * 90ms),
+      transform 1100ms cubic-bezier(0.2, 0, 0, 1) calc(var(--stagger, 0) * 90ms),
+      scale 500ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .reveal-backdrop {
+    transition: opacity 1600ms ease;
+  }
+  @media (scripting: enabled) {
+    .reveal:not([data-ready]) {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+    .reveal-backdrop:not([data-ready]) {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      transform: none !important;
+      transition: opacity 200ms ease;
+    }
+  }
+}
+
 /* The header's crypto prices (components/TickerCrypto.jsx): the list and its copy, moved by one list's width. */
 @keyframes ticker-drift {
   to {

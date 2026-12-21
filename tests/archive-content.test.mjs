@@ -28,6 +28,20 @@ test("the hero image loads first and the others lazily", () => {
 	assert.ok(html.includes('<img alt="Game" src="https://example.com/game.jpg" loading="lazy" decoding="async" />'));
 });
 
+test("uploads load resized in an article, and only there", () => {
+	const upload = "https://abc123.public.blob.vercel-storage.com/a/cover.png";
+	const resized = `/_next/image?url=${encodeURIComponent(upload)}&amp;w=1200&amp;q=75`;
+	const { html } = renderIssueBody({
+		format: "rich",
+		html: `<p><img src="${upload}" alt=""></p><p><img src="${upload.replace("png", "gif")}"></p><div data-html-block="">&lt;img src="${upload}" width="200"&gt;</div>`,
+	});
+	assert.equal(html.split(`src="${resized}"`).length - 1, 2, "the editor's and the HTML block's");
+	assert.ok(html.includes(`src="${upload.replace("png", "gif")}"`), "animations stay as they are");
+
+	const email = renderIssueBody({ format: "html", html: `<html><head></head><body><img src="${upload}"></body></html>`, source: "api" });
+	assert.ok(email.html.includes(upload) && !email.html.includes("/_next/image"));
+});
+
 test("issues pick the article layout unless their HTML has its own design", () => {
 	const markdown = renderIssueBody({ format: "markdown", markdown: "## Hi\n\n![a](https://x.test/a.png)" });
 	assert.equal(markdown.kind, "article");
