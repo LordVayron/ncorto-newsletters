@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import AvatarNewsletter from "@/components/AvatarNewsletter";
 import BadgeDate from "@/components/BadgeDate";
-import BadgeViews from "@/components/BadgeViews";
 import BylineAuthor from "@/components/BylineAuthor";
 import CardIssue from "@/components/CardIssue";
 import FrameIssue from "@/components/FrameIssue";
@@ -51,7 +50,6 @@ export default async function IssuePage({ params }) {
 	const urls = getArchiveUrls(newsletter);
 	const body = renderIssueBody(issue);
 	const date = getIssueDate(issue);
-	const views = issue.webViews ?? 0;
 	const pitch = toSubscribePitch(newsletter);
 
 	const texts = getTexts(newsletter.language);
@@ -86,7 +84,6 @@ export default async function IssuePage({ params }) {
 								</a>
 							)}
 							{date && <BadgeDate date={date} locale={newsletter.language} />}
-							{views > 0 && <BadgeViews views={views} />}
 						</div>
 						<LinksShare
 							url={urls.absolutePost(issue.archiveSlug)}

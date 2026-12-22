@@ -1,5 +1,4 @@
 import BadgeDate from "@/components/BadgeDate";
-import BadgeViews from "@/components/BadgeViews";
 import ImageReveal from "@/components/ImageReveal";
 import { getIssueDate } from "@/lib/archive-issues";
 import { getShareCardUrl } from "@/lib/archive-seo";
@@ -83,12 +82,10 @@ function ImageIssue({ issue, newsletter, sizes, isEager }) {
 
 function MetaIssue({ issue, locale }) {
 	const date = getIssueDate(issue);
-	const views = issue.webViews ?? 0;
 
 	return (
 		<p className="flex items-center gap-3 text-sm text-muted-foreground tabular-nums">
 			{date && <BadgeDate date={date} locale={locale} />}
-			{views > 0 && <BadgeViews views={views} isCompact />}
 		</p>
 	);
 }
