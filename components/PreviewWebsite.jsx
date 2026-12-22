@@ -73,19 +73,17 @@ export default function PreviewWebsite({ theme, mode, newsletter, draft, view = 
 			)}
 
 			<footer className="mt-auto border-t border-border/60">
-				<div className="grid gap-5 px-5 pt-8 pb-5 @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-end">
-					<div className="flex flex-col gap-2.5">
-						<span className="flex items-center gap-2 text-sm font-medium tracking-tight [font-family:var(--theme-font-heading)]">
-							<AvatarNewsletter newsletter={newsletter} size={24} />
-							{newsletter.name}
-						</span>
-						{description && <p className="max-w-sm text-sm text-muted-foreground text-pretty">{description}</p>}
-					</div>
-					<LinksSocial links={draft.socialLinks} className="-ml-2.5 @lg:-mr-2.5 @lg:ml-0" />
+				<div className="flex flex-col items-center gap-2.5 px-5 pt-8 pb-8 text-center">
+					<span className="flex items-center gap-2 text-sm font-medium tracking-tight [font-family:var(--theme-font-heading)]">
+						<AvatarNewsletter newsletter={newsletter} size={24} />
+						{newsletter.name}
+					</span>
+					{description && <p className="max-w-sm text-sm text-muted-foreground text-balance">{description}</p>}
+					<LinksSocial links={draft.socialLinks} />
+					<p className="mt-2 text-xs text-muted-foreground tabular-nums">
+						© {new Date().getFullYear()} {newsletter.name}
+					</p>
 				</div>
-				<p className="px-5 pb-8 text-xs text-muted-foreground tabular-nums">
-					© {new Date().getFullYear()} {newsletter.name}
-				</p>
 			</footer>
 		</ScopeTheme>
 	);

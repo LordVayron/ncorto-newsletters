@@ -65,8 +65,8 @@ export default function WebsitePage() {
 			<p>
 				Its fonts, colors and shapes are your newsletter&apos;s theme, as in your emails, on the{" "}
 				<LinkApp href="/newsletters/design">Design page</LinkApp>. Readers get its light or dark colors, the ones their device uses,
-				and switch between System, Light and Dark at the bottom of every page, unless you give everyone one mode with the
-				theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with MailCheap link."}{" "}
+				and switch between System, Light and Dark at the bottom of every page but the home page, which is always dark, unless you
+				give everyone one mode with the theme&apos;s appearance.{isCloud() && " The bottom of every page also has a small Made with MailCheap link."}{" "}
 				<Link href={getHelpHref("design", "dark-mode")}>Design and themes</Link>
 			</p>
 
