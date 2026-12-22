@@ -10,7 +10,7 @@ export default function ButtonSubscribe() {
 		<Button
 			size="sm"
 			onClick={() => open()}
-			className="h-8 rounded-[6px] bg-[#fbfcfc] px-3 text-[15px] font-normal text-[#111212] hover:bg-white"
+			className="h-8 rounded-[6px] bg-[#111212] px-3 text-[15px] font-normal text-[#fbfcfc] hover:bg-[#2a2b2d] dark:bg-[#fbfcfc] dark:text-[#111212] dark:hover:bg-white"
 		>
 			{label}
 		</Button>
