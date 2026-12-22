@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import mongoose from "mongoose";
+import { compareVisits, getPeriod, getPeriodPoints } from "../lib/overview-series.js";
 import { MAX_VIEW_DAYS, MIN_VIEW_DAYS, toPageViews } from "../lib/report-stats.js";
 import { jsonRequest, startTestApp } from "./helpers/app.mjs";
 
@@ -83,6 +84,9 @@ describe("the website's beacon", () => {
 			actions: (await import("../lib/actions/campaigns.js")).campaignActions,
 			Campaign: (await import("../models/Campaign.js")).default,
 			PageView: (await import("../models/PageView.js")).default,
+			HomeView: (await import("../models/HomeView.js")).default,
+			Newsletter: (await import("../models/Newsletter.js")).default,
+			overview: await import("../lib/overview-data.js"),
 		};
 	});
 
@@ -125,6 +129,32 @@ describe("the website's beacon", () => {
 		assert.equal((await m.Campaign.findOne({ accountId, _id: emailOnly._id }).lean()).webViews, 0, "an email-only issue has no page");
 		assert.equal(await m.PageView.countDocuments({ accountId, campaignId: emailOnly._id }), 0);
 		assert.equal((await reportOf(emailOnly._id)).pageViews, null);
+	});
+
+	test("counts the home page's visits, and the overview adds them to the issues' of that newsletter alone", async () => {
+		const accountId = new mongoose.Types.ObjectId();
+		const site = (slug, archiveEnabled) => m.Newsletter.create({ accountId, name: slug, slug, archiveEnabled });
+		const [notes, other, off] = await Promise.all([site("visit-notes", true), site("visit-other", true), site("visit-off", false)]);
+		const issue = { accountId, subject: "Club news", status: "sent", sentAt: new Date(), startedAt: new Date() };
+		const { _id } = await m.Campaign.create({ ...issue, newsletterId: notes._id, archiveSlug: "visit-notes-issue" });
+		const home = (newsletter, options) => view(null, { body: { home: String(newsletter._id) }, ...options });
+
+		assert.equal((await home(notes, { ip: "203.0.113.30" })).status, 204);
+		await home(notes, { ip: "203.0.113.31" });
+		await home(notes, { ip: "203.0.113.32", userAgent: "Googlebot/2.1" });
+		await home(other, { ip: "203.0.113.33" });
+		await home(off, { ip: "203.0.113.34" });
+		await view(null, { ip: "203.0.113.35", body: { home: { $gt: "" } } });
+		await view(_id, { ip: "203.0.113.36" });
+		assert.equal(await m.HomeView.countDocuments({ accountId, newsletterId: off._id }), 0, "a website that's off has no visits");
+
+		const points = getPeriodPoints(getPeriod(7), { timeZone: "UTC" });
+		const visitsOf = (newsletter, account = accountId) =>
+			m.overview.getVisits({ accountId: account, newsletterId: newsletter._id, timeZone: "UTC", points: { ...points, end: new Date(Date.now() + 1000) } });
+		assert.deepEqual(compareVisits(await visitsOf(notes)), { total: 3, difference: 3 }, "two on the home page, one on the issue");
+		assert.equal((await visitsOf(notes)).current.at(-1), 3, "today's");
+		assert.equal(compareVisits(await visitsOf(other)).total, 1);
+		assert.equal(compareVisits(await visitsOf(notes, new mongoose.Types.ObjectId())).total, 0, "never another account's");
 	});
 
 	test("an address counts a few views of a page a day, however many it sends, and only beacons", async () => {

@@ -5,6 +5,7 @@ import { ChevronRight, Newspaper, Plus } from "lucide-react";
 import BannerUsage from "@/components/BannerUsage";
 import ButtonPeriod from "@/components/ButtonPeriod";
 import CardUsage from "@/components/CardUsage";
+import CardVisits from "@/components/CardVisits";
 import ChartSends from "@/components/ChartSends";
 import ChartSubscribers from "@/components/ChartSubscribers";
 import CookieTimezone from "@/components/CookieTimezone";
@@ -14,7 +15,7 @@ import ListSendingHolds from "@/components/ListSendingHolds";
 import ListStats from "@/components/ListStats";
 import NoticeOwnDomain from "@/components/NoticeOwnDomain";
 import SkeletonCampaigns from "@/components/SkeletonCampaigns";
-import { SkeletonSends, SkeletonStats, SkeletonSubscribers } from "@/components/SkeletonOverview";
+import { SkeletonSends, SkeletonStats, SkeletonSubscribers, SkeletonVisits } from "@/components/SkeletonOverview";
 import StateEmpty from "@/components/StateEmpty";
 import TableCampaigns from "@/components/TableCampaigns";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import { listNewsletterCampaigns } from "@/lib/campaign-queries";
 import { getSharedDomain } from "@/lib/config";
 import { formatNumber, formatSigned } from "@/lib/format";
 import { ADD_NEWSLETTER_PATH } from "@/lib/newsletters";
-import { getEmailStats, getSends, getSubscriberHistory } from "@/lib/overview-data";
+import { getEmailStats, getSends, getSubscriberHistory, getVisits } from "@/lib/overview-data";
 import { buildSendBars, getBarUnit, getPeriodPoints, readPeriod } from "@/lib/overview-series";
 import { getAccountPlan } from "@/lib/plans";
 import { getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
@@ -105,7 +106,17 @@ export default async function OverviewPage({ searchParams }) {
 							</div>
 						</Section>
 
-						<Section title="Campaigns" href="/campaigns" stagger={3}>
+						{selected.archiveEnabled && (
+							<Section aria-label="Website visits" stagger={3}>
+								<div className={fades}>
+									<Suspense key={`visits-${selectedId}`} fallback={<SkeletonVisits />}>
+										<Visits accountId={accountId} newsletterId={selected._id} timeZone={timeZone} period={period} points={points} />
+									</Suspense>
+								</div>
+							</Section>
+						)}
+
+						<Section title="Campaigns" href="/campaigns" stagger={4}>
 							<Suspense key={`campaigns-${selectedId}`} fallback={<SkeletonCampaigns rows={5} />}>
 								<TableRecentCampaigns account={account} newsletter={selected} />
 							</Suspense>
@@ -123,7 +134,7 @@ export default async function OverviewPage({ searchParams }) {
 				)}
 
 				{hasPlan && usage.emailsLimit !== null && (
-					<Section title={`${getAccountPlan(account)?.name ?? "Your"} plan`} href="/billing" stagger={4}>
+					<Section title={`${getAccountPlan(account)?.name ?? "Your"} plan`} href="/billing" stagger={5}>
 						<CardUsage usage={usage} isShared={view.ownCount > 1} />
 					</Section>
 				)}
@@ -199,6 +210,11 @@ async function CardSends({ accountId, newsletterId, timeZone, period, points }) 
 			<ChartSends bars={buildSendBars(points, counts)} unit={unit} isLive={!period.from} />
 		</div>
 	);
+}
+
+async function Visits({ accountId, newsletterId, timeZone, period, points }) {
+	const counts = await getVisits({ accountId, newsletterId, timeZone, points });
+	return <CardVisits counts={counts} points={points} period={period} />;
 }
 
 async function TableRecentCampaigns({ account, newsletter }) {

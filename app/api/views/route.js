@@ -1,9 +1,10 @@
 import { connectDb } from "@/lib/db";
-import { countPageView } from "@/lib/page-views";
+import { countHomeView, countPageView } from "@/lib/page-views";
 import { WEB_FILTER } from "@/lib/publish-to";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { isObjectIdString } from "@/lib/validation";
 import Campaign from "@/models/Campaign";
+import Newsletter from "@/models/Newsletter";
 
 const BOT_PATTERN = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|curl|wget|python|axios|go-http/i;
 const MAX_BODY_LENGTH = 1_000;
@@ -17,16 +18,17 @@ function noContent() {
 	return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
 
-// Archive pages send one beacon per issue per browser and day; this only counts the ones from people, in the issue's
-// total and in the hour they come in, for its report's chart. Only an issue on the website can be counted, whatever
-// its account. The answer is the same whatever happened.
+// Archive pages send one beacon per page per browser and day, { id } for an issue's and { home } for a newsletter's home
+// page; this only counts the ones from people, in the hour they come in, for the report's and the overview's charts, and
+// in the issue's total. Only an issue on the website, or a website that's on, can be counted, whatever its account. The
+// answer is the same whatever happened.
 export async function POST(request) {
 	const userAgent = request.headers.get("user-agent") ?? "";
 	if (!userAgent || BOT_PATTERN.test(userAgent)) return noContent();
 	if (!request.headers.get("content-type")?.startsWith("application/json")) return noContent();
 	const text = await request.text();
 	if (text.length > MAX_BODY_LENGTH) return noContent();
-	const id = readId(text);
+	const { id, isHome } = readPage(text);
 	if (!isObjectIdString(id)) return noContent();
 	const ip = getClientIp(request.headers);
 	if (await isRateLimited({ ...VIEWS_PER_VISITOR, key: ip })) return noContent();
@@ -34,6 +36,14 @@ export async function POST(request) {
 	if (await isRateLimited({ ...VIEWS_PER_PAGE, key: id })) return noContent();
 
 	await connectDb();
+	if (isHome) {
+		const newsletter = await Newsletter.findOne({ _id: id, archiveEnabled: true })
+			.setOptions({ crossAccount: true })
+			.select({ accountId: 1 })
+			.lean();
+		if (newsletter) await countHomeView(newsletter);
+		return noContent();
+	}
 	const campaign = await Campaign.findOneAndUpdate(
 		{ _id: id, archiveSlug: { $type: "string" }, ...WEB_FILTER },
 		{ $inc: { webViews: 1 } },
@@ -45,10 +55,11 @@ export async function POST(request) {
 	return noContent();
 }
 
-function readId(text) {
+function readPage(text) {
 	try {
-		return JSON.parse(text)?.id;
+		const { id, home } = JSON.parse(text) ?? {};
+		return id === undefined ? { id: home, isHome: true } : { id, isHome: false };
 	} catch {
-		return null;
+		return { id: null, isHome: false };
 	}
 }
