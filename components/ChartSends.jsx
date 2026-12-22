@@ -9,12 +9,14 @@ import { cn } from "@/lib/utils";
 const DAY = { month: "short", day: "numeric" };
 const WEEKDAY = { weekday: "short", ...DAY };
 const HIDDEN_ON_PHONES = "hidden sm:block";
+const SENDS = { value: "Sent", total: "emails sent", empty: "No emails sent in this period" };
 
 // The emails sent in each bar of the period (lib/overview-series.js buildSendBars), in front of the same stretch of the
 // period before as faint bars. unit: what a bar covers, an hour, a day, a week or a month. isLive: the period ends now,
-// its last hour under Now.
-export default function ChartSends({ bars, unit, isLive = false }) {
-	const scale = niceScale([0, ...bars.flatMap(({ sent, previousSent }) => [sent, previousSent])], 3);
+// its last hour under Now. The website's visits (components/CardVisits.jsx) come with their own labels, and without the
+// period before (hasPrevious).
+export default function ChartSends({ bars, unit, isLive = false, labels = SENDS, hasPrevious = true }) {
+	const scale = niceScale([0, ...bars.flatMap(({ sent, previousSent }) => (hasPrevious ? [sent, previousSent] : [sent]))], 3);
 	const xOf = (index) => (index + 0.5) / bars.length;
 	const sent = bars.reduce((total, bar) => total + bar.sent, 0);
 	const year = bars.at(-1).last.slice(0, 4);
@@ -23,8 +25,8 @@ export default function ChartSends({ bars, unit, isLive = false }) {
 		x: xOf(index),
 		title: describeBar(bar.first, bar.last, unit, year),
 		rows: [
-			{ label: "Sent", value: formatNumber(bar.sent), swatch: "bar" },
-			bar.previousFirst && {
+			{ label: labels.value, value: formatNumber(bar.sent), swatch: "bar" },
+			hasPrevious && bar.previousFirst && {
 				label: unit === "hour" ? describeHour(bar.previousFirst, year) : describeBar(bar.previousFirst, bar.previousLast, unit, year),
 				value: formatNumber(bar.previousSent),
 				swatch: "ghost",
@@ -37,15 +39,17 @@ export default function ChartSends({ bars, unit, isLive = false }) {
 		<ChartFrame scale={scale} xLabels={xLabels} className="h-36 sm:h-44">
 			<div
 				role="img"
-				aria-label={`${formatNumber(sent)} emails sent`}
+				aria-label={`${formatNumber(sent)} ${labels.total}`}
 				className={cn("absolute inset-0 flex items-end", bars.length > 31 ? "gap-px sm:gap-0.5" : "gap-[3px] sm:gap-1.5")}
 			>
 				{bars.map((bar) => (
 					<div key={bar.first} className="relative h-full flex-1">
-						<span
-							className="absolute inset-x-0 bottom-0 rounded-t-[3px] bg-muted-foreground/15"
-							style={{ height: `${toRatio(bar.previousSent, scale) * 100}%` }}
-						/>
+						{hasPrevious && (
+							<span
+								className="absolute inset-x-0 bottom-0 rounded-t-[3px] bg-muted-foreground/15"
+								style={{ height: `${toRatio(bar.previousSent, scale) * 100}%` }}
+							/>
+						)}
 						{bar.sent > 0 && (
 							<span
 								className="absolute inset-x-0 bottom-0 min-h-0.5 rounded-t-[3px] bg-foreground"
@@ -57,7 +61,7 @@ export default function ChartSends({ bars, unit, isLive = false }) {
 			</div>
 			{sent === 0 && (
 				<p className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-muted-foreground">
-					No emails sent in this period
+					{labels.empty}
 				</p>
 			)}
 			<Suspense fallback={null}>

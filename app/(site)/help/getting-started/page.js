@@ -133,8 +133,12 @@ export default function GettingStartedPage() {
 			<p>
 				Below, a chart shows the issues and welcome emails sent over the same period, in front of the period before&apos;s, in your
 				timezone: a bar for each hour over {BAR_DAYS.hour} days or less, each day up to {BAR_DAYS.day} days, each week up to{" "}
-				{BAR_DAYS.week} days, and each month over longer periods. Over the last 24 hours, Now marks the hour you&apos;re in. Then come
-				your latest campaigns.
+				{BAR_DAYS.week} days, and each month over longer periods. Over the last 24 hours, Now marks the hour you&apos;re in.
+			</p>
+			<p>
+				Website visits, shown while your <LinkApp href="/newsletters/website">website</LinkApp> is on, adds up the visits to its home page
+				and to your issues&apos; pages over the same period, and says how many more or fewer than the period before. Each reader counts
+				once a day on each page, yourself included. Each issue&apos;s own are in its report. Then come your latest campaigns.
 				{isCloud() && " With a plan, the overview ends on how much of your plan you've used this month."} The API and AI assistants
 				get the same numbers, for any of these periods.
 			</p>

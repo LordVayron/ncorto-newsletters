@@ -24,6 +24,9 @@ export default function SkeletonOverview() {
 				<SectionSkeleton>
 					<SkeletonSends />
 				</SectionSkeleton>
+				<SectionSkeleton>
+					<SkeletonVisits />
+				</SectionSkeleton>
 				<SectionSkeleton title="Campaigns">
 					<SkeletonCampaigns rows={5} />
 				</SectionSkeleton>
@@ -86,6 +89,21 @@ export function SkeletonSends() {
 						<Skeleton key={hour} className="flex-1 rounded-b-none rounded-t-[3px]" style={{ height: `${height}%` }} />
 					))}
 				</div>
+			</ChartSkeleton>
+		</div>
+	);
+}
+
+export function SkeletonVisits() {
+	return (
+		<div aria-hidden="true" className="flex flex-col gap-6 rounded-2xl bg-card p-5 shadow-border sm:p-6">
+			<div className="flex flex-col gap-1">
+				<Line height="h-5" className="h-3 w-24" />
+				<Line height="h-9" className="h-7 w-16" />
+				<Line height="h-5" className="h-3 w-44" />
+			</div>
+			<ChartSkeleton className="h-36 sm:h-44">
+				<Skeleton className="absolute inset-x-0 bottom-0 h-2/5 rounded-b-none" />
 			</ChartSkeleton>
 		</div>
 	);
