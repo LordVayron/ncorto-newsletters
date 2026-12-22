@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 // A newsletter's website in its theme's light or dark colors, or the ones the reader's device uses: System, where
 // everyone starts. ProviderTheme keeps the choice in the reader's browser, for the whole website. Which one is picked
-// is only known in the browser, so the server renders none.
+// is only known in the browser, so the server renders none. A page that forces its mode (ModeForced) hides it.
 export default function PickerMode() {
 	const { theme, setTheme } = useTheme();
 	const isClient = useIsClient();
@@ -23,7 +23,7 @@ export default function PickerMode() {
 	}
 
 	return (
-		<div role="radiogroup" aria-label="Appearance" className="flex h-8 items-center gap-0.5 rounded-full p-0.5 inset-ring inset-ring-border">
+		<div role="radiogroup" aria-label="Appearance" className="flex h-8 items-center gap-0.5 rounded-full p-0.5 inset-ring inset-ring-border [[data-forced-mode]_&]:hidden">
 			{MODES.map(({ value: mode, label, icon: Icon }, index) => {
 				const isChecked = value === mode;
 				return (

@@ -2,12 +2,14 @@ import { notFound } from "next/navigation";
 import BackgroundCovers from "@/components/BackgroundCovers";
 import CardCover from "@/components/CardCover";
 import FormSubscribe from "@/components/FormSubscribe";
+import { ModeForced } from "@/components/ProviderTheme";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
 import { loadArchiveAuthor } from "@/lib/archive-author";
 import { getArchiveNewsletter, listArchiveIssues, toSubscribePitch, withIndexing } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getHomeSeo } from "@/lib/archive-seo";
 import { splitWordmark } from "@/lib/issue-headlines";
+import { resolveTheme } from "@/lib/themes";
 
 export const revalidate = 3600;
 
@@ -34,6 +36,8 @@ export default async function ArchivePage({ params }) {
 
 	return (
 		<>
+			{/* The covers are drawn for a dark page: only an appearance its owner chose shows them on a light one. */}
+			{resolveTheme(newsletter.theme).appearance === "auto" && <ModeForced mode="dark" />}
 			<ScriptJsonLd data={getHomeSeo(newsletter, undefined, author).jsonLd} />
 			<section className="relative isolate -mt-20">
 				<BackgroundCovers covers={ordered.slice(0, 12).map((issue) => issue.thumbnailUrl)} />
