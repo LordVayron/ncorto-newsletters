@@ -1,5 +1,9 @@
 import { existsSync } from "node:fs";
 import { withBotId } from "botid/next/config";
+import { getDeployProblem } from "./lib/config.js";
+
+const deployProblem = getDeployProblem();
+if (deployProblem) throw new Error(`MailCheap can't deploy. ${deployProblem}`);
 
 // No script-src: Next.js's inline scripts would need per-request nonces, which archive pages can't have
 // while they're cached (ISR). script-src-attr still blocks inline event handlers everywhere.

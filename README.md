@@ -206,6 +206,8 @@ To send an account's emails from dedicated IPs, add them to a PostShiba IP pool 
 1. In the [Upstash console](https://console.upstash.com/qstash), open QStash and copy `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY` (and `QSTASH_URL` if you picked a region other than the default).
 2. Add them and redeploy.
 
+With `SENDING_ENABLED=true`, a production build on Vercel fails while one of the three keys is missing, so the deployment that's live keeps sending. On any host, the dashboard shows admins a red bar until they're back.
+
 QStash calls `APP_URL/api/jobs/...` to send each batch and each automation's emails at their time, so the app has to be reachable on the internet. MailCheap checks QStash's signature on every job. The hourly cron (below) also sends the automation emails a job missed.
 
 ### 6. Turn sending on
