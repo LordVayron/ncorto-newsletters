@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getAdminAlertEmails, getAdminEmails, getConfigProblems, getReviewReplyTo, getReviewSignin, getUrgentReplyTo, isEmailAllowed } from "../lib/config.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import BannerSendingDown from "../components/BannerSendingDown.jsx";
+import { getAdminAlertEmails, getAdminEmails, getConfigProblems, getDeployProblem, getMissingQueueKeys, getReviewReplyTo, getReviewSignin, getUrgentReplyTo, isEmailAllowed } from "../lib/config.js";
 import { register } from "../instrumentation.js";
 
 const STRONG = { BETTER_AUTH_SECRET: "s".repeat(32), SUPPRESSION_HASH_KEY: "k".repeat(32) };
@@ -90,6 +93,41 @@ test("the cloud refuses to start without Stripe or Resend, and its health check 
 		assert.match(body.problems[0], /STRIPE_SECRET_KEY has to be set/);
 		assert.equal(JSON.stringify(body).includes("whsec_x") || JSON.stringify(body).includes("re_x"), false, "never a value");
 	});
+});
+
+const QUEUE = { SENDING_ENABLED: "true", QSTASH_TOKEN: "token-x", QSTASH_CURRENT_SIGNING_KEY: "sig_a", QSTASH_NEXT_SIGNING_KEY: "sig_b" };
+const PRODUCTION_BUILD = { CI: "1", VERCEL_ENV: "production" };
+
+test("sending needs QStash's three keys, and a server with sending off needs none", () => {
+	assert.deepEqual(getMissingQueueKeys(QUEUE), []);
+	assert.deepEqual(getMissingQueueKeys({ ...QUEUE, QSTASH_TOKEN: " " }), ["QSTASH_TOKEN"], "blank is missing");
+	assert.deepEqual(getMissingQueueKeys({ SENDING_ENABLED: "true" }), ["QSTASH_TOKEN", "QSTASH_CURRENT_SIGNING_KEY", "QSTASH_NEXT_SIGNING_KEY"]);
+	assert.deepEqual(getMissingQueueKeys({}), []);
+});
+
+test("a production build on Vercel fails without QStash's keys, so the live deployment stays", () => {
+	const { QSTASH_TOKEN: _token, ...withoutToken } = QUEUE;
+	assert.equal(getDeployProblem({ ...QUEUE, ...PRODUCTION_BUILD }), null);
+	const problem = getDeployProblem({ ...withoutToken, ...PRODUCTION_BUILD });
+	assert.match(problem, /QSTASH_TOKEN is missing: no newsletter could go out/);
+	assert.equal(problem.includes("sig_a"), false, "never a value");
+	assert.equal(getDeployProblem({ ...withoutToken, ...PRODUCTION_BUILD, SENDING_ENABLED: "false" }), null, "sending off");
+	assert.equal(getDeployProblem({ ...withoutToken, CI: "1", VERCEL_ENV: "preview" }), null, "a preview");
+	assert.equal(getDeployProblem({ ...withoutToken, VERCEL_ENV: "production" }), null, "a running server, which never stops over it");
+	assert.equal(getDeployProblem({ ...withoutToken, CI: "1" }), null, "another host");
+});
+
+test("next.config stops that build", async () => {
+	await withEnv({ ...QUEUE, ...PRODUCTION_BUILD }, () => import("../next.config.mjs?with-keys"));
+	await withEnv({ ...QUEUE, ...PRODUCTION_BUILD, QSTASH_TOKEN: "" }, () =>
+		assert.rejects(import("../next.config.mjs?without-keys"), /MailCheap can't deploy\. SENDING_ENABLED is true, but QSTASH_TOKEN is missing/)
+	);
+});
+
+test("the dashboard's red bar names the missing keys", () => {
+	const render = (missing) => renderToStaticMarkup(createElement(BannerSendingDown, { missing }));
+	assert.match(render(["QSTASH_TOKEN"]), /Nothing can be sent: QSTASH_TOKEN is missing/);
+	assert.match(render(["QSTASH_TOKEN", "QSTASH_NEXT_SIGNING_KEY"]), /title="QSTASH_TOKEN, QSTASH_NEXT_SIGNING_KEY".*Nothing can be sent: 2 QStash keys are missing/);
 });
 
 test("a self-hosted server signs in ALLOWED_EMAILS, its @domains and ADMIN_EMAILS, and nobody when both are empty", () => {

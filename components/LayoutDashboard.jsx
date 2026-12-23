@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import BannerBlocked from "@/components/BannerBlocked";
 import BannerPlan from "@/components/BannerPlan";
 import BannerPlanEnding from "@/components/BannerPlanEnding";
+import BannerSendingDown from "@/components/BannerSendingDown";
 import ButtonNotifications from "@/components/ButtonNotifications";
 import MenuUser from "@/components/MenuUser";
 import NavMobile from "@/components/NavMobile";
@@ -17,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MenuItems, SiteAnalytics, SupportChat, WhatsNew } from "@/components/SiteExtensions";
 import { getSendingStatus, hasActiveSubscription, isBlocked } from "@/lib/account-state";
 import { runAction } from "@/lib/actions/run-action";
-import { isCloud } from "@/lib/config";
+import { getMissingQueueKeys, isCloud } from "@/lib/config";
 import { gravatarHash } from "@/lib/gravatar";
 import { getRecommendedPlanId } from "@/lib/onboarding";
 import { isPlanEnding } from "@/lib/plan-cancellation-rules";
@@ -55,13 +56,18 @@ export default async function LayoutDashboard({ user, account, ownAccount = acco
 			items={isCloud() && MenuItems ? <MenuItems /> : null}
 		/>
 	);
+	const missingKeys = isAdmin ? getMissingQueueKeys() : [];
 	const pricing = getPricing(getPlanIdForList(subscribers, getRecommendedPlanId(account, plans), { plans }), plans);
 
 	return (
 		<ProviderPaywall hasPlan={hasPlan} pricing={pricing} subscribers={subscribers} supportChatPath={siteExtensions.supportChatPath}>
 			<ProviderTeamRole role={role}>
 				<ProviderNotifications initial={notifications} supportChatPath={siteExtensions.supportChatPath}>
-					{!isTeam && <BannerAccount account={account} hasPlan={hasPlan} plans={plans} />}
+					{missingKeys.length > 0 ? (
+						<BannerSendingDown missing={missingKeys} />
+					) : (
+						!isTeam && <BannerAccount account={account} hasPlan={hasPlan} plans={plans} />
+					)}
 					<div className="flex min-h-[calc(100dvh-var(--plan-bar-height))] flex-col md:flex-row">
 						<NavSidebar
 							isCollapsed={isSidebarCollapsed}
