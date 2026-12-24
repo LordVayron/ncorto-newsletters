@@ -428,7 +428,7 @@ export default function SendingPage() {
 				the visits and sales each issue brings: utm_source is your newsletter&apos;s slug, utm_medium is email, and utm_campaign
 				is the issue&apos;s slug, the end of its web page&apos;s address, or an automated email&apos;s subject. A link with
 				parameters of its own, like ?ref= or your own utm_campaign, goes out as you wrote it, and MailCheap&apos;s links, like
-				the one to unsubscribe, get none.
+				the one to unsubscribe, get none, except the one to read the issue online.
 			</p>
 			<p>
 				Click map, in Links, shows the email as it went out, in a mail app or in Gmail on a phone, as a sample reader or as one

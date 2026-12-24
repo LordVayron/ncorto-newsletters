@@ -3,6 +3,7 @@ import { countHomeView, countPageView } from "@/lib/page-views";
 import { WEB_FILTER } from "@/lib/publish-to";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { isObjectIdString } from "@/lib/validation";
+import { VISIT_SOURCE_KEYS } from "@/lib/visit-sources";
 import Campaign from "@/models/Campaign";
 import Newsletter from "@/models/Newsletter";
 
@@ -19,7 +20,7 @@ function noContent() {
 }
 
 // Archive pages send one beacon per page per browser and day, { id } for an issue's and { home } for a newsletter's home
-// page; this only counts the ones from people, in the hour they come in, for the report's and the overview's charts, and
+// page, with the source of the visit (lib/visit-sources.js); this only counts the ones from people, in the hour they come in, for the report's and the overview's charts, and
 // in the issue's total. Only an issue on the website, or a website that's on, can be counted, whatever its account. The
 // answer is the same whatever happened.
 export async function POST(request) {
@@ -28,7 +29,7 @@ export async function POST(request) {
 	if (!request.headers.get("content-type")?.startsWith("application/json")) return noContent();
 	const text = await request.text();
 	if (text.length > MAX_BODY_LENGTH) return noContent();
-	const { id, isHome } = readPage(text);
+	const { id, isHome, source } = readPage(text);
 	if (!isObjectIdString(id)) return noContent();
 	const ip = getClientIp(request.headers);
 	if (await isRateLimited({ ...VIEWS_PER_VISITOR, key: ip })) return noContent();
@@ -41,7 +42,7 @@ export async function POST(request) {
 			.setOptions({ crossAccount: true })
 			.select({ accountId: 1 })
 			.lean();
-		if (newsletter) await countHomeView(newsletter);
+		if (newsletter) await countHomeView(newsletter, { source });
 		return noContent();
 	}
 	const campaign = await Campaign.findOneAndUpdate(
@@ -51,15 +52,17 @@ export async function POST(request) {
 	)
 		.setOptions({ crossAccount: true })
 		.lean();
-	if (campaign) await countPageView(campaign);
+	if (campaign) await countPageView(campaign, { source });
 	return noContent();
 }
 
 function readPage(text) {
 	try {
-		const { id, home } = JSON.parse(text) ?? {};
-		return id === undefined ? { id: home, isHome: true } : { id, isHome: false };
+		const { id, home, source: given } = JSON.parse(text) ?? {};
+		// It names a field of the view's hour: only a source of the list gets there.
+		const source = VISIT_SOURCE_KEYS.includes(given) ? given : null;
+		return id === undefined ? { id: home, isHome: true, source } : { id, isHome: false, source };
 	} catch {
-		return { id: null, isHome: false };
+		return { id: null, isHome: false, source: null };
 	}
 }

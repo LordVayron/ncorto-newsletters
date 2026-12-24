@@ -80,11 +80,11 @@ test("issues link to their archive page; drafts to the one their subject gives",
 	const issue = { ...campaign, _id: "84f1a2b3c4d5e6f7a8b9c0d3", archiveSlug: "issue-12-is-out" };
 
 	const sent = buildRecipientEmail({ campaign: issue, newsletter: archived, contact });
-	assert.ok(sent.html.includes('href="https://mail.example.com/archive/weekly/p/issue-12-is-out"'));
+	assert.ok(sent.html.includes('href="https://mail.example.com/archive/weekly/p/issue-12-is-out?utm_source=weekly&amp;utm_medium=email&amp;utm_campaign=issue-12-is-out"'));
 	assert.ok(sent.text.startsWith("Read online: https://mail.example.com/archive/weekly/p/issue-12-is-out"));
 
 	const draft = buildRecipientEmail({ campaign: { ...issue, archiveSlug: undefined }, newsletter: archived, contact });
-	assert.ok(draft.html.includes('href="https://mail.example.com/archive/weekly/p/issue-12"'));
+	assert.ok(draft.html.includes('href="https://mail.example.com/archive/weekly/p/issue-12?'));
 
 	assert.equal(getIssueWebUrl({ campaign: issue, newsletter }), null, "archive off");
 	assert.equal(getIssueWebUrl({ campaign: { ...issue, archiveListed: false }, newsletter: archived }), null);
