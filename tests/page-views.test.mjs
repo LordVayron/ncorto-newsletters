@@ -3,6 +3,7 @@ import { after, before, describe, test } from "node:test";
 import mongoose from "mongoose";
 import { compareVisits, getPeriod, getPeriodPoints } from "../lib/overview-series.js";
 import { MAX_VIEW_DAYS, MIN_VIEW_DAYS, toPageViews } from "../lib/report-stats.js";
+import { listVisitSources } from "../lib/visit-sources.js";
 import { jsonRequest, startTestApp } from "./helpers/app.mjs";
 
 // An issue's page views (lib/page-views.js): the website's beacon counts each reader once a day (app/api/views), in the
@@ -133,7 +134,7 @@ describe("the website's beacon", () => {
 
 	test("counts the home page's visits, and the overview adds them to the issues' of that newsletter alone", async () => {
 		const accountId = new mongoose.Types.ObjectId();
-		const site = (slug, archiveEnabled) => m.Newsletter.create({ accountId, name: slug, slug, archiveEnabled });
+		const site = (slug, archiveEnabled) => m.Newsletter.create({ accountId, name: slug, slug, fromEmail: `hello@${slug}.example.com`, archiveEnabled });
 		const [notes, other, off] = await Promise.all([site("visit-notes", true), site("visit-other", true), site("visit-off", false)]);
 		const issue = { accountId, subject: "Club news", status: "sent", sentAt: new Date(), startedAt: new Date() };
 		const { _id } = await m.Campaign.create({ ...issue, newsletterId: notes._id, archiveSlug: "visit-notes-issue" });
@@ -151,8 +152,20 @@ describe("the website's beacon", () => {
 		const points = getPeriodPoints(getPeriod(7), { timeZone: "UTC" });
 		const visitsOf = (newsletter, account = accountId) =>
 			m.overview.getVisits({ accountId: account, newsletterId: newsletter._id, timeZone: "UTC", points: { ...points, end: new Date(Date.now() + 1000) } });
-		assert.deepEqual(compareVisits(await visitsOf(notes)), { total: 3, difference: 3 }, "two on the home page, one on the issue");
-		assert.equal((await visitsOf(notes)).current.at(-1), 3, "today's");
+		await home(notes, { ip: "203.0.113.37", body: { home: String(notes._id), source: "google" } });
+		await view(_id, { ip: "203.0.113.38", body: { id: String(_id), source: "google" } });
+		for (const [index, source] of ["$where", "views", "a.b", "__proto__", { $gt: "" }, ["google"], "unknown"].entries()) {
+			await view(_id, { ip: `203.0.113.${50 + index}`, body: { id: String(_id), source } });
+		}
+		const { sources } = await visitsOf(notes);
+		assert.equal(sources.google, 2, "the home page's and the issue's together");
+		assert.deepEqual(listVisitSources(sources, 12), [{ source: "google", visits: 2 }, { source: "unknown", visits: 10 }]);
+		const [hour] = await m.PageView.find({ accountId, campaignId: _id }).lean();
+		assert.deepEqual(hour.sources, { google: 1 }, "only a source of the list is written");
+		assert.equal((await visitsOf(notes, new mongoose.Types.ObjectId())).sources.google ?? 0, 0);
+
+		assert.deepEqual(compareVisits(await visitsOf(notes)), { total: 12, difference: 12 }, "three on the home page, nine on the issue");
+		assert.equal((await visitsOf(notes)).current.at(-1), 12, "today's");
 		assert.equal(compareVisits(await visitsOf(other)).total, 1);
 		assert.equal(compareVisits(await visitsOf(notes, new mongoose.Types.ObjectId())).total, 0, "never another account's");
 	});

@@ -58,7 +58,7 @@ test("UTM values are encoded, and no source means no parameters", () => {
 	assert.equal(withUtm(link, null), link);
 });
 
-test("sent emails tag the content's links, not the Read online link or the footer's", () => {
+test("sent emails tag the content's links and the Read online link, not the footer's", () => {
 	const { html, text } = renderEmail({
 		markdown: "Read [the guide](https://example.com/guide) or [https://example.com/shop](https://example.com/shop).",
 		subject: "Issue 12",
@@ -68,7 +68,7 @@ test("sent emails tag the content's links, not the Read online link or the foote
 	});
 	assert.ok(html.includes(`href="https://example.com/guide?${TAGS}"`));
 	assert.ok(html.includes(`href="https://example.com/shop?${TAGS}"`));
-	assert.ok(html.includes('href="https://the-weekly.example.com/p/issue-12"'));
+	assert.ok(html.includes(`href="https://the-weekly.example.com/p/issue-12?${TAGS}"`));
 	assert.ok(html.includes(`href="${UNSUBSCRIBE_PLACEHOLDER}"`));
 	assert.ok(text.includes("Read online: https://the-weekly.example.com/p/issue-12\n"));
 	assert.ok(text.includes(`the guide (https://example.com/guide?${TEXT_TAGS})`));

@@ -8,6 +8,8 @@ const pageViewSchema = new mongoose.Schema({
 	campaignId: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", required: true },
 	hour: { type: Date, required: true },
 	views: { type: Number, default: 0 },
+	// How many of them came from each source, { google: 3 } (lib/visit-sources.js). Views from before have none.
+	sources: { type: Map, of: Number },
 });
 
 pageViewSchema.plugin(accountScoped);

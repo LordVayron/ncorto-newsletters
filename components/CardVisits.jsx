@@ -1,8 +1,10 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import ChartSends from "@/components/ChartSends";
+import ListVisitSources from "@/components/ListVisitSources";
 import { formatNumber } from "@/lib/format";
 import { buildSendBars, compareVisits, getBarUnit } from "@/lib/overview-series";
 import { cn } from "@/lib/utils";
+import { listVisitSources } from "@/lib/visit-sources";
 
 const LABELS = { value: "Visits", total: "website visits", empty: "No visits in this period" };
 
@@ -32,6 +34,7 @@ export default function CardVisits({ counts, points, period }) {
 				</p>
 			</div>
 			<ChartSends bars={buildSendBars(points, counts)} unit={getBarUnit(points)} isLive={!period.from} labels={LABELS} hasPrevious={false} />
+			<ListVisitSources sources={listVisitSources(counts.sources, total)} total={total} />
 		</div>
 	);
 }

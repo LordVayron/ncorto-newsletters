@@ -138,7 +138,10 @@ export default function GettingStartedPage() {
 			<p>
 				Website visits, shown while your <LinkApp href="/newsletters/website">website</LinkApp> is on, adds up the visits to its home page
 				and to your issues&apos; pages over the same period, and says how many more or fewer than the period before. Each reader counts
-				once a day on each page, yourself included. Each issue&apos;s own are in its report. Then come your latest campaigns.
+				once a day on each page, yourself included. Each issue&apos;s own are in its report. Under the chart, see where
+				they came from: Google, Bing, other search engines, AI assistants, social media, your emails, other websites, or direct,
+				when the browser doesn&apos;t say, like an address typed in. Visits from before MailCheap recorded it show as Not recorded.
+				Then come your latest campaigns.
 				{isCloud() && " With a plan, the overview ends on how much of your plan you've used this month."} The API and AI assistants
 				get the same numbers, for any of these periods.
 			</p>
