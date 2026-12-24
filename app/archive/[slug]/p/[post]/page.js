@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import AvatarNewsletter from "@/components/AvatarNewsletter";
 import BadgeDate from "@/components/BadgeDate";
 import BylineAuthor from "@/components/BylineAuthor";
@@ -40,7 +40,13 @@ export async function generateMetadata({ params }) {
 
 export default async function IssuePage({ params }) {
 	const page = await getIssuePage(params);
-	if (!page) notFound();
+	if (!page) {
+		// An issue taken off the website, or one from the platform the newsletter came from. Never a permanent redirect:
+		// the address can get an issue later.
+		const newsletter = await getArchiveNewsletter((await params).slug);
+		if (!newsletter) notFound();
+		redirect(getArchiveUrls(newsletter).index);
+	}
 	const { newsletter, issue, author } = page;
 
 	const [more, readers] = await Promise.all([

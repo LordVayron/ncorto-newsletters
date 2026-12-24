@@ -136,6 +136,11 @@ export default function WebsitePage() {
 				its web page&apos;s editor. Both pin it too, with Pin to top: pinned issues lead the home page.
 			</p>
 			<p>
+				A link to an issue that isn&apos;t on your website leads to its home page. So do <code>/subscribe</code>,{" "}
+				<code>/archive</code> and <code>/tags</code>, the pages your readers may still have links to if you moved here from another
+				platform.
+			</p>
+			<p>
 				The page, its card on your website and its link previews, on X, LinkedIn or in a message, show the issue&apos;s subject,
 				its preview text and its first picture. In the send step&apos;s On your website card, pick another of its pictures, upload
 				one, or use the card MailCheap draws with the title, and give the page a title and a description of its own: a subject
