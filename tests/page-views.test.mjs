@@ -133,7 +133,7 @@ describe("the website's beacon", () => {
 
 	test("counts the home page's visits, and the overview adds them to the issues' of that newsletter alone", async () => {
 		const accountId = new mongoose.Types.ObjectId();
-		const site = (slug, archiveEnabled) => m.Newsletter.create({ accountId, name: slug, slug, archiveEnabled });
+		const site = (slug, archiveEnabled) => m.Newsletter.create({ accountId, name: slug, slug, fromEmail: `hello@${slug}.example.com`, archiveEnabled });
 		const [notes, other, off] = await Promise.all([site("visit-notes", true), site("visit-other", true), site("visit-off", false)]);
 		const issue = { accountId, subject: "Club news", status: "sent", sentAt: new Date(), startedAt: new Date() };
 		const { _id } = await m.Campaign.create({ ...issue, newsletterId: notes._id, archiveSlug: "visit-notes-issue" });
