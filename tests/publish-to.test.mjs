@@ -92,6 +92,16 @@ const load = (user, id) => m.Campaign.findOne({ accountId: user.accountId, _id: 
 const countMessages = (user, id) => m.Message.countDocuments({ accountId: user.accountId, campaignId: id });
 const emailsSent = async (user) => (await m.Account.findById(user.accountId).lean()).usage?.emailsSent ?? 0;
 
+// An issue off the website leads to its home page, or is not found once the website has none.
+async function showsPage(page) {
+	try {
+		return !(await catchNotFound(page));
+	} catch (error) {
+		if (new URL(error.url).pathname === "/") return false;
+		throw error;
+	}
+}
+
 // What a visitor gets: whether the issue's page renders, and whether the home page, sitemap and feed list it.
 async function visit(user, archiveSlug) {
 	const { slug } = user.newsletter;
@@ -99,7 +109,7 @@ async function visit(user, archiveSlug) {
 	const sitemap = await m.sitemapRoute.GET(new Request(`https://${slug}.${SHARED_DOMAIN}/sitemap.xml`), params());
 	const feed = await m.rssRoute.GET(new Request(`https://${slug}.${SHARED_DOMAIN}/rss.xml`), params());
 	return {
-		page: !(await catchNotFound(m.issuePage(params({ post: archiveSlug })))),
+		page: await showsPage(m.issuePage(params({ post: archiveSlug }))),
 		inSitemap: sitemap.status === 200 && (await sitemap.text()).includes(`/p/${archiveSlug}<`),
 		inFeed: feed.status === 200 && (await feed.text()).includes(`/p/${archiveSlug}<`),
 	};

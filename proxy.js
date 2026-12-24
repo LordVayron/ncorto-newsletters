@@ -89,6 +89,8 @@ const ARCHIVE_HOST_PATHS = [
 ];
 const ISSUE_PATH_PATTERN = /^\/p\/([a-z0-9][a-z0-9-]{0,119})\/?$/;
 const AUTHOR_PATH_PATTERN = /^\/authors\/([a-z0-9][a-z0-9-]{0,59})\/?$/;
+// Pages other newsletter platforms give a website, which search engines and old links still lead to once it moved here.
+const MOVED_PATH_PATTERN = /^\/(subscribe|archive|tags|t\/[^/]+)\/?$/;
 // Generated share images stay on the app domain, where social cards point: they're only PNGs.
 const ARCHIVE_IMAGE_PATH_PATTERN = /^\/archive\/[^/]+\/og$/;
 
@@ -115,6 +117,13 @@ export async function proxy(request) {
 		if (issueSlug) return rewriteTo(request, `/archive/${archiveSlug}/p/${issueSlug}`);
 		const authorSlug = AUTHOR_PATH_PATTERN.exec(pathname)?.[1];
 		if (authorSlug) return rewriteTo(request, `/archive/${archiveSlug}/authors/${authorSlug}`);
+		if (MOVED_PATH_PATTERN.test(pathname)) {
+			// The part of the Host header resolveArchiveHost just found a newsletter for: the rest of it could name another site.
+			const home = new URL("/", `https://${request.headers.get("host").split(":")[0]}`);
+			home.search = request.nextUrl.search;
+			if (pathname.startsWith("/subscribe")) home.hash = "subscribe";
+			return NextResponse.redirect(home, 307);
+		}
 		return new NextResponse("Not found", { status: 404 });
 	}
 
