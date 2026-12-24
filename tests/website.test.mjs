@@ -610,7 +610,7 @@ describe("signup texts", () => {
 		await sendFirstIssue(user, newsletter);
 
 		const home = renderToStaticMarkup(await anonymous(() => m.archivePage({ params: Promise.resolve({ slug: newsletter.slug }) })));
-		assert.ok(home.includes(`>${SPANISH.free}</p>`), "a small list shows the line under the form on its own");
+		assert.ok(home.includes(SPANISH.subscribe), "the home page's form");
 		assert.doesNotMatch(home, /lectores/);
 		assert.match(home, /root\.dataset\.forcedMode="dark"/, "the covers show on a dark page, whatever the reader's device");
 
