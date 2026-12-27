@@ -8,6 +8,7 @@ const PRIVATE_PATHS = [
 	"/admin",
 	"/api/",
 	"/api-keys",
+	"/articles",
 	"/automations",
 	"/billing",
 	"/campaigns",

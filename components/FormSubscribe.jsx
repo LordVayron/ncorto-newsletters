@@ -95,7 +95,7 @@ export default function FormSubscribe({ newsletter, className, isSplit = false }
 					className={cn(
 						"h-9 min-w-0 flex-1 outline-none placeholder:text-muted-foreground",
 						isSplit
-							? "rounded-[4px] bg-[oklch(0.286_0.011_253.457)] px-3 text-[13px] text-foreground focus-visible:ring-2 focus-visible:ring-white/25"
+							? "rounded-[4px] bg-[#f1f1f2] px-3 text-[13px] text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 dark:bg-[oklch(0.286_0.011_253.457)] dark:focus-visible:ring-white/25"
 							: "bg-transparent px-2.5 text-base"
 					)}
 				/>
@@ -105,7 +105,7 @@ export default function FormSubscribe({ newsletter, className, isSplit = false }
 					className={cn(
 						"h-9",
 						isSplit
-							? "min-w-[92px] rounded-[6px] bg-[#fbfcfc] px-2.5 text-base font-normal text-[#111212] hover:bg-white"
+							? "min-w-[92px] rounded-[6px] bg-[#111212] px-2.5 text-base font-normal text-[#fbfcfc] hover:bg-[#2a2b2d] dark:bg-[#fbfcfc] dark:text-[#111212] dark:hover:bg-white"
 							: "min-w-24 rounded-md px-4"
 					)}
 				>

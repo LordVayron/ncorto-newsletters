@@ -1,0 +1,76 @@
+import Link from "next/link";
+import { ArrowUpRight, Newspaper } from "lucide-react";
+import BadgeStatus from "@/components/BadgeStatus";
+import ButtonsArticle from "@/components/ButtonsArticle";
+import HeaderPage from "@/components/HeaderPage";
+import LinkHelp from "@/components/LinkHelp";
+import StateEmpty from "@/components/StateEmpty";
+import { Button } from "@/components/ui/button";
+import { runAction } from "@/lib/actions/run-action";
+import { formatDate } from "@/lib/format";
+import { getSelectedNewsletter } from "@/lib/selected-newsletter";
+import { hasRole } from "@/lib/team-rules";
+
+export const metadata = { title: "Articles" };
+
+// The open newsletter's articles and drafts. They're written from an AI assistant or the API; here they're read,
+// published and taken down.
+export default async function ArticlesPage({ searchParams }) {
+	const { user, account, selected, role } = await getSelectedNewsletter();
+	const { cursor } = await searchParams;
+	const input = { newsletter: String(selected?._id), ...(typeof cursor === "string" && { cursor }) };
+	const { articles, nextCursor } = selected
+		? await runAction("list_articles", { account, user, input, via: "dashboard" })
+		: { articles: [], nextCursor: null };
+
+	return (
+		<>
+			<HeaderPage title="Articles" />
+			{articles.length === 0 ? (
+				<StateEmpty icon={Newspaper} title="No articles yet">
+					<p className="max-w-sm text-sm text-pretty text-muted-foreground">
+						Ask your AI assistant to write one: its draft waits here until you publish it. <LinkHelp article="website" section="articles" />
+					</p>
+				</StateEmpty>
+			) : (
+				<ul className="overflow-hidden rounded-xl bg-card shadow-border animate-enter">
+					{articles.map((article) => (
+						<RowArticle key={article.id} article={article} canPublish={hasRole(role, "admin")} />
+					))}
+				</ul>
+			)}
+			{nextCursor && (
+				<Button asChild variant="outline" size="sm" className="mt-4">
+					<Link href={`/articles?cursor=${encodeURIComponent(nextCursor)}`}>Older articles</Link>
+				</Button>
+			)}
+		</>
+	);
+}
+
+function RowArticle({ article, canPublish }) {
+	const { id, title, topic, status, missing, url, previewUrl, publishedAt, createdAt } = article;
+	const isPublished = status === "published";
+	const href = url ?? previewUrl;
+	const details = [topic, formatDate(publishedAt ?? createdAt), missing.length > 0 && `Needs ${missing.join(", ")}`].filter(Boolean);
+	return (
+		<li className="flex flex-col gap-3 border-border/60 p-4 not-first:border-t sm:flex-row sm:items-center">
+			<div className="min-w-0 flex-1">
+				<p className="font-medium text-pretty">{title}</p>
+				<p className="text-sm text-muted-foreground tabular-nums">{details.join(" · ")}</p>
+			</div>
+			<div className="flex items-center gap-2">
+				<BadgeStatus status={isPublished ? "active" : "off"} label={isPublished ? "Published" : "Draft"} />
+				{href && (
+					<Button asChild variant="outline" size="sm">
+						<a href={href} target="_blank" rel="noreferrer">
+							{isPublished ? "View" : "Preview"}
+							<ArrowUpRight data-icon="inline-end" />
+						</a>
+					</Button>
+				)}
+				{canPublish && <ButtonsArticle id={id} title={title} isPublished={isPublished} missing={missing} />}
+			</div>
+		</li>
+	);
+}
