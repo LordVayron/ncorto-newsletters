@@ -42,7 +42,7 @@ export default function ApiAndAiPage() {
 						.
 					</>
 				)}{" "}
-				Claude Code, Codex and Cursor connect with an API key. Your assistant can then write drafts, send you tests, schedule issues
+				Claude Code, Codex and Cursor connect with an API key. Your assistant can then write drafts of issues and of <Link href={getHelpHref("website", "articles")}>articles</Link>, send you tests, schedule issues
 				and read your stats. Sending to your list can&apos;t be undone, so it asks you first, and most assistants also ask before
 				changing or deleting something. In ChatGPT, OpenAI lets apps make changes only on its Business, Enterprise and Edu plans. When
 				ChatGPT or Codex connects with your sign-in, your plan, API keys and contact exports stay in the dashboard.{" "}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import ArticleHelp from "@/components/ArticleHelp";
 import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
+import { MAX_ARTICLE_SOURCES } from "@/lib/article-rules";
 import { FEED_ISSUES } from "@/lib/archive-feed";
 import { INDEXED_WEBSITE } from "@/lib/archive-seo";
 import { isBotIdEnabled } from "@/lib/bot-check";
@@ -198,6 +199,27 @@ export default function WebsitePage() {
 				emails stops working. A web-only issue has nothing left, so it leaves your campaigns too. With no issue left on it, your
 				website goes offline until the next one, as before your first.
 			</p>
+
+			<h2 id="articles">Articles</h2>
+			<p>
+				Your website can have articles too: pages of their own, apart from your issues, that are never emailed. Once your
+				first issue is out, you can publish them. From the first one on, your website&apos;s menu links to your issues and to a page that lists your articles, the newest first.
+			</p>
+			<p>
+				Your <Link href={getHelpHref("api-and-ai")}>AI assistant</Link> or the API writes them: ask it for a draft about a story, with
+				its sources. The draft waits on the <LinkApp href="/articles">Articles page</LinkApp>, where Preview shows it as its page will
+				look. Anyone with that link can read it, until you publish it.
+			</p>
+			<ul>
+				<li>To be published, an article needs a title, a summary, a topic, its text and at least one source, {MAX_ARTICLE_SOURCES} at most.</li>
+				<li>
+					It can carry a verdict beside its text: whether the news is positive, negative or neutral, for whom, and why. It&apos;s your
+					opinion, so read it before you publish.
+				</li>
+				<li>To change one, ask your assistant. A published article&apos;s page changes at once, and its address stays the same.</li>
+				<li>Unpublish makes it a draft again, and links to it lead to your other articles. Delete can&apos;t be undone.</li>
+			</ul>
+			<p>On a team, members write drafts, and admins publish them.</p>
 
 			<h2 id="signups">How people sign up</h2>
 			<ul>

@@ -981,6 +981,72 @@ html:has([data-campaign-steps], [data-automation-canvas], [data-website-editor])
   }
 }
 
+/* The theme's accent on articles' pages, lighter on dark ones, where its small text would be hard to read. On the body,
+   which carries the theme (components/StyleTheme.jsx). */
+body {
+  --article-accent: var(--theme-link, var(--primary));
+}
+.dark body {
+  --article-accent: color-mix(in oklab, var(--theme-link, var(--primary)) 72%, white);
+}
+@utility text-article-accent {
+  color: var(--article-accent);
+}
+
+/* An article's text (components/PageArticle.jsx). Both classes, so a website's own code written for issues' pages, one
+   class strong, leaves articles as they are. */
+.prose-issue.prose-article {
+  font-size: 1.125rem;
+  line-height: 1.7;
+
+  & h2 {
+    font-size: 2rem;
+    line-height: 1.08;
+    margin: 1.35em 0 0.45em;
+    text-align: start;
+    text-wrap: balance;
+  }
+  & h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    text-align: start;
+  }
+  & img {
+    width: auto;
+  }
+  & > p:first-child::first-letter {
+    float: inline-start;
+    padding: 9px 11px 0 0;
+    font-family: var(--theme-font-heading);
+    font-size: 82px;
+    font-weight: var(--theme-heading-weight, 600);
+    line-height: 0.74;
+    color: var(--article-accent);
+  }
+  & blockquote {
+    margin: 40px 0;
+    padding: 30px 12px;
+    border: solid var(--border);
+    border-width: 1px 0;
+    font-family: var(--theme-font-heading);
+    font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+    font-style: italic;
+    font-weight: var(--theme-heading-weight, 600);
+    line-height: 1.12;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--article-accent);
+  }
+  & blockquote p {
+    margin: 0;
+  }
+  @media (width >= 64rem) {
+    & h2 {
+      font-size: 2.25rem;
+    }
+  }
+}
+
 /* Campaign editor: the archive's typography, plus what writing needs. */
 .tiptap {
   & :where(p, h1, h2, h3).is-empty::before {

@@ -59,6 +59,7 @@ const SIGNED_IN_PATHS = [
 	"/account",
 	"/admin",
 	"/api-keys",
+	"/articles",
 	"/automations",
 	"/billing",
 	"/campaigns",
@@ -89,6 +90,9 @@ const ARCHIVE_HOST_PATHS = [
 ];
 const ISSUE_PATH_PATTERN = /^\/p\/([a-z0-9][a-z0-9-]{0,119})\/?$/;
 const AUTHOR_PATH_PATTERN = /^\/authors\/([a-z0-9][a-z0-9-]{0,59})\/?$/;
+// Its articles, under the name getArchiveUrls gives them in its language (lib/archive-hosts.js).
+const ARTICLES_PATH_PATTERN = /^\/(?:articles|articulos)(?:\/([a-z0-9][a-z0-9-]{0,119}))?\/?$/;
+const ARTICLE_DRAFT_PATH_PATTERN = /^\/(?:articles|articulos)\/draft\/([a-f0-9]{24}\.[A-Za-z0-9_-]{43})\/?$/;
 // Pages other newsletter platforms give a website, which search engines and old links still lead to once it moved here.
 const MOVED_PATH_PATTERN = /^\/(subscribe|archive|tags|t\/[^/]+)\/?$/;
 // Generated share images stay on the app domain, where social cards point: they're only PNGs.
@@ -117,6 +121,10 @@ export async function proxy(request) {
 		if (issueSlug) return rewriteTo(request, `/archive/${archiveSlug}/p/${issueSlug}`);
 		const authorSlug = AUTHOR_PATH_PATTERN.exec(pathname)?.[1];
 		if (authorSlug) return rewriteTo(request, `/archive/${archiveSlug}/authors/${authorSlug}`);
+		const draftToken = ARTICLE_DRAFT_PATH_PATTERN.exec(pathname)?.[1];
+		if (draftToken) return rewriteTo(request, `/archive/${archiveSlug}/articles/draft/${draftToken}`);
+		const articlePath = ARTICLES_PATH_PATTERN.exec(pathname);
+		if (articlePath) return rewriteTo(request, `/archive/${archiveSlug}/articles${articlePath[1] ? `/${articlePath[1]}` : ""}`);
 		if (MOVED_PATH_PATTERN.test(pathname)) {
 			// The part of the Host header resolveArchiveHost just found a newsletter for: the rest of it could name another site.
 			const home = new URL("/", `https://${request.headers.get("host").split(":")[0]}`);

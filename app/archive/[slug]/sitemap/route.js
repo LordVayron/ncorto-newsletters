@@ -1,4 +1,5 @@
 import { loadArchiveAuthor } from "@/lib/archive-author";
+import { listWebArticles } from "@/lib/archive-articles";
 import { getArchiveNewsletter, isArchiveIndexed, listArchiveIssues } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getIssueDate } from "@/lib/archive-issues";
@@ -16,12 +17,18 @@ function entry(loc, date) {
 
 async function listEntries(newsletter) {
 	const urls = getArchiveUrls(newsletter);
-	const [issues, author] = await Promise.all([listArchiveIssues(newsletter), loadArchiveAuthor(newsletter)]);
+	const [issues, author, articles] = await Promise.all([
+		listArchiveIssues(newsletter),
+		loadArchiveAuthor(newsletter),
+		listWebArticles(newsletter),
+	]);
 	const latestDate = getIssueDate(issues[0]);
 	return [
 		entry(urls.siteIndex, latestDate),
 		entry(urls.absoluteAuthor(author.slug), latestDate),
 		...issues.map((issue) => entry(urls.absolutePost(issue.archiveSlug), issue.editedAt ?? getIssueDate(issue))),
+		...(articles.length > 0 ? [entry(urls.absoluteArticles, articles[0].publishedAt)] : []),
+		...articles.map((article) => entry(urls.absoluteArticle(article.slug), article.editedAt ?? article.publishedAt)),
 	];
 }
 
