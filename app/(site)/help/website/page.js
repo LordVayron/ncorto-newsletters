@@ -203,7 +203,8 @@ export default function WebsitePage() {
 			<h2 id="articles">Articles</h2>
 			<p>
 				Your website can have articles too: pages of their own, apart from your issues, that are never emailed. Once your
-				first issue is out, you can publish them. From the first one on, your website&apos;s menu links to your issues and to a page that lists your articles, the newest first.
+				first issue is out, you can publish them. From the first one on, your website&apos;s menu links to a
+				page that lists your articles, the newest first, and on articles&apos; pages it also links back to your issues.
 			</p>
 			<p>
 				Your <Link href={getHelpHref("api-and-ai")}>AI assistant</Link> or the API writes them: ask it for a draft about a story, with
