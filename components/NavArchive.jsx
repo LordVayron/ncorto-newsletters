@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-// The website's two parts, once it has articles.
+// The website's link to its articles, once it has some. On their pages, one back to its issues comes first.
 export default function NavArchive({ indexHref, articlesHref, texts }) {
 	// The address bar's path, as in ShellHeaderFloating: a newsletter's own domain is rewritten to its archive.
 	usePathname();
@@ -14,9 +14,7 @@ export default function NavArchive({ indexHref, articlesHref, texts }) {
 
 	return (
 		<nav className="ml-auto flex shrink-0 items-center gap-3.5 text-sm sm:gap-[22px] sm:text-[15px]">
-			<LinkPart href={indexHref} isActive={path !== null && !isArticles}>
-				{texts.newsletter}
-			</LinkPart>
+			{isArticles && <LinkPart href={indexHref}>{texts.newsletter}</LinkPart>}
 			<LinkPart href={articlesHref} isActive={isArticles}>
 				{texts.articles}
 			</LinkPart>
@@ -24,7 +22,7 @@ export default function NavArchive({ indexHref, articlesHref, texts }) {
 	);
 }
 
-function LinkPart({ href, isActive, children }) {
+function LinkPart({ href, isActive = false, children }) {
 	return (
 		<a
 			href={href}
