@@ -1,15 +1,11 @@
 import { getTexts } from "@/lib/languages";
 import { cn } from "@/lib/utils";
+import { VERDICT_ARROWS } from "@/lib/verdict-marks";
 
 const COLORS = {
 	positive: "text-[#1b7f47] dark:text-[#5fd38d]",
 	negative: "text-[#c23a2e] dark:text-[#ff7a70]",
 	neutral: "text-[#5f6060] dark:text-[#c3c4c4]",
-};
-const ARROWS = {
-	positive: "M4 20 20 4M8 4h12v12",
-	negative: "M4 4 20 20M20 8v12H8",
-	neutral: "M3 12h18M14 5l7 7-7 7",
 };
 
 // Whether the news is good or bad, who for and why, as the article's verdict says.
@@ -44,7 +40,7 @@ function WordVerdict({ verdict, language, className }) {
 		<p className={cn("items-center font-theme-heading", className)}>
 			{getTexts(language)[verdict.value]}
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="size-[0.6em] shrink-0">
-				<path d={ARROWS[verdict.value]} />
+				<path d={VERDICT_ARROWS[verdict.value]} />
 			</svg>
 		</p>
 	);

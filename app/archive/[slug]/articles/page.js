@@ -20,7 +20,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
 	const newsletter = await getArchiveNewsletter((await params).slug);
-	return newsletter ? getArticlesSeo(await withIndexing(newsletter)).metadata : {};
+	if (!newsletter) return {};
+	const [indexed, articles] = await Promise.all([withIndexing(newsletter), listWebArticles(newsletter)]);
+	return getArticlesSeo(indexed, articles).metadata;
 }
 
 // The newest article leads, with the next ones on both sides of it, like a front page. The rest go under them.

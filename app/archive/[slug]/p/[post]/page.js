@@ -94,7 +94,7 @@ export default async function IssuePage({ params }) {
 						<LinksShare
 							url={urls.absolutePost(issue.archiveSlug)}
 							text={issue.subject}
-							shareOn={texts.shareOn}
+							language={newsletter.language}
 							className="-mr-2.5 shrink-0"
 						/>
 					</div>

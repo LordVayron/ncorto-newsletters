@@ -37,7 +37,7 @@ test("issues point search engines at the archive's domain", () => {
 	assert.equal(metadata.openGraph.publishedTime, "2023-10-21T10:00:00.000Z");
 	assert.equal(metadata.twitter.card, "summary_large_image");
 	assert.equal(metadata.twitter.creator, "@example");
-	assert.deepEqual(metadata.icons, { icon: "/logos/field-notes.webp" });
+	assert.deepEqual(metadata.icons, { icon: "/logos/field-notes.webp", apple: "/logos/field-notes.webp" });
 });
 
 test("pages say the newsletter's language, English when it has none", () => {

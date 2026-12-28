@@ -49,9 +49,11 @@ export default function WebsitePage() {
 				{hasOwnHost && ", put it on your own domain"} and add analytics. Its{" "}
 				<LinkApp href="/newsletters/website/editor">Edit website</LinkApp> button opens the editor, where you write what readers
 				read there beside a live preview of its home page: the publication&apos;s description, its social links and the{" "}
-				<a href="#texts">signup texts</a>. Exit brings you back. An author&apos;s bio, photo and their own social links are under
+				<a href="#texts">signup texts</a>. Under Search and link previews, write what search engines and shared links say of it
+				instead of the description. Exit brings you back. An author&apos;s bio, photo and their own social links are under
 				Author on the <LinkApp href="/newsletters/sender">Sender page</LinkApp>. Each page has its own picture for when it&apos;s
-				shared.
+				shared: your home page&apos;s has your name and description over your latest covers. Issues and articles have buttons to
+				share them on X, LinkedIn, Facebook and WhatsApp, or copy their link.
 			</p>
 			<p id="search-engines">
 				Search engines index your website, from a sitemap of your issues, once you&apos;ve sent {INDEXED_WEBSITE.issues} issues to{" "}
@@ -218,6 +220,7 @@ export default function WebsitePage() {
 					lists your articles shows it too, without the why. It&apos;s your
 					opinion, so read it before you publish.
 				</li>
+				<li>Shared, an article shows its picture with its headline and verdict over it, and the page of articles its newest ones.</li>
 				<li>To change one, ask your assistant. A published article&apos;s page changes at once, and its address stays the same.</li>
 				<li>Unpublish makes it a draft again, and links to it lead to your other articles. Delete can&apos;t be undone.</li>
 			</ul>

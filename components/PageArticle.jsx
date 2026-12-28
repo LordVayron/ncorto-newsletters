@@ -1,6 +1,7 @@
 import CardArticle from "@/components/CardArticle";
 import ImageArticle from "@/components/ImageArticle";
 import MarkerVerdict from "@/components/MarkerVerdict";
+import LinksShare from "@/components/LinksShare";
 import { renderIssueBody } from "@/lib/archive-content";
 import { fillText } from "@/lib/fill-text";
 import { getTexts, readLanguage } from "@/lib/languages";
@@ -28,6 +29,9 @@ export default function PageArticle({ article, newsletter, urls, more = [] }) {
 			<header className="pt-8 pb-7 text-center md:pt-[52px] md:pb-[34px]">
 				<h1 className="mx-auto max-w-[22ch] font-theme-heading text-[clamp(2.625rem,6.4vw,5.5rem)] leading-[0.98] text-balance">{article.title}</h1>
 				<p className="mx-auto mt-[22px] max-w-[54ch] text-lg leading-normal text-pretty text-muted-foreground md:text-xl">{article.summary}</p>
+				{article.publishedAt && (
+					<LinksShare url={urls.absoluteArticle(article.slug)} text={article.title} language={language} className="mt-5 justify-center" />
+				)}
 			</header>
 			{article.imageUrl && (
 				<ImageArticle

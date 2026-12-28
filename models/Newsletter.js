@@ -107,6 +107,8 @@ const newsletterSchema = new mongoose.Schema(
 		// The IANA time zone its last issue was scheduled in, which the dashboard schedules its next one in.
 		timeZone: { type: String },
 		description: { type: String, trim: true },
+		// What search engines and link previews say of the website; unset, the description.
+		searchDescription: { type: String, trim: true },
 		// https:// links on the website and in email footers (the publication's), not an author's own (models/Author.js).
 		socialLinks: [{ type: String, trim: true }],
 		// Kept for newsletters that set a bio or photo before authors had them (lib/authors.js migrateNewsletterAuthor):
