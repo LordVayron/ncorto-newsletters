@@ -67,7 +67,7 @@ export async function resolve(specifier, context, nextResolve) {
 
 // Components, pages, layouts and share images are JSX, which Node doesn't read: SWC, the compiler next build uses,
 // turns it into react/jsx-runtime calls. Stylesheets load as nothing.
-const JSX_FILE = /\.jsx$|\/app\/(.*\/)?(page|layout|opengraph-image)\.js$/;
+const JSX_FILE = /\.jsx$|\/app\/(.*\/)?(page|layout|opengraph-image|og\/route)\.js$/;
 let swc;
 
 export async function load(url, context, nextLoad) {

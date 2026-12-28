@@ -50,6 +50,7 @@ export default function FormWebsiteEditor({
 	const socialsRef = useRef(null);
 	const previewRef = useRef(null);
 	const descriptionId = useId();
+	const searchDescriptionId = useId();
 	useCollapsedSidebar();
 
 	const theme = useMemo(() => resolveTheme(newsletter.theme), [newsletter.theme]);
@@ -142,6 +143,18 @@ export default function FormWebsiteEditor({
 								placeholder="One idea about building things, every Sunday."
 								className="resize-none"
 								onChange={(event) => set("description", event.target.value)}
+							/>
+						</Group>
+						<Group label="Search and link previews" htmlFor={searchDescriptionId} onFocus={() => show("home")}>
+							<Textarea
+								id={searchDescriptionId}
+								name="searchDescription"
+								value={draft.searchDescription}
+								rows={3}
+								maxLength={MAX_DESCRIPTION_LENGTH}
+								placeholder={draft.description || "Your description"}
+								className="resize-none"
+								onChange={(event) => set("searchDescription", event.target.value)}
 							/>
 						</Group>
 						<Group label="Social links" onFocus={() => show("home")}>

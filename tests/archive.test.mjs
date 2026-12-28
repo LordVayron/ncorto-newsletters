@@ -83,7 +83,9 @@ test("social links sanitize known profiles and stay on https", () => {
 });
 
 test("share links carry the issue URL", () => {
-	const [x, linkedin] = getShareLinks({ url: "https://news.example.com/p/a b", text: "Hi & bye" });
+	const [x, linkedin, facebook, whatsapp] = getShareLinks({ url: "https://news.example.com/p/a b", text: "Hi & bye" });
 	assert.equal(x.href, "https://x.com/intent/post?text=Hi%20%26%20bye&url=https%3A%2F%2Fnews.example.com%2Fp%2Fa%20b");
 	assert.equal(linkedin.href, "https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fnews.example.com%2Fp%2Fa%20b");
+	assert.equal(facebook.href, "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fnews.example.com%2Fp%2Fa%20b");
+	assert.equal(whatsapp.href, "https://wa.me/?text=Hi%20%26%20bye%20https%3A%2F%2Fnews.example.com%2Fp%2Fa%20b");
 });
