@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import CardArticle, { LineArticle } from "@/components/CardArticle";
 import ImageArticle from "@/components/ImageArticle";
+import { LineVerdict } from "@/components/MarkerVerdict";
 import { RowArticles } from "@/components/PageArticle";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
 import SectionSubscribe from "@/components/SectionSubscribe";
@@ -24,8 +25,8 @@ export async function generateMetadata({ params }) {
 
 // The newest article leads, with the next ones on both sides of it, like a front page. The rest go under them.
 function layOut([lead, ...rest]) {
-	const sides = { right: [rest[0], rest[4]].filter(Boolean), left: rest.slice(1, 4) };
-	return { lead, ...sides, below: rest.slice(5) };
+	const sides = { right: [rest[0], rest[2]].filter(Boolean), left: [rest[1], rest[3]].filter(Boolean) };
+	return { lead, ...sides, below: rest.slice(4) };
 }
 
 export default async function ArticlesPage({ params }) {
@@ -78,14 +79,15 @@ export default async function ArticlesPage({ params }) {
 						</h2>
 						{lead.imageUrl && <ImageArticle article={lead} sizes="(min-width: 1024px) 860px, 100vw" isEager className="mt-4 aspect-[16/9]" />}
 						<p className="mt-5 text-lg leading-normal text-pretty">{lead.summary}</p>
+						{lead.verdict?.value && <LineVerdict verdict={lead.verdict} language={language} isLead className="mt-5" />}
 						<LineArticle article={lead} language={language} className="mt-4 text-lg" />
 					</a>
-					{right.length > 0 && <ColumnArticles articles={right} urls={urls} language={language} hasImage className={cn(left.length > 0 && "lg:order-3")} />}
+					{right.length > 0 && <ColumnArticles articles={right} urls={urls} language={language} className={cn(left.length > 0 && "lg:order-3")} />}
 					{left.length > 0 && <ColumnArticles articles={left} urls={urls} language={language} className="lg:order-1" />}
 				</div>
 				{below.length > 0 && (
 					<section className="mt-12 border-t-3 border-double border-foreground pt-[26px]">
-						<RowArticles articles={below} urls={urls} language={language} />
+						<RowArticles articles={below} urls={urls} language={language} pictures={4} hasVerdict />
 					</section>
 				)}
 			</div>
@@ -94,13 +96,12 @@ export default async function ArticlesPage({ params }) {
 	);
 }
 
-// hasImage: the first one's picture shows.
-function ColumnArticles({ articles, urls, language, hasImage = false, className }) {
+function ColumnArticles({ articles, urls, language, className }) {
 	return (
 		<ol className={cn("divide-y divide-border", className)}>
-			{articles.map((article, index) => (
+			{articles.map((article) => (
 				<li key={String(article._id)} className="py-5 first:pt-0">
-					<CardArticle article={article} href={urls.article(article.slug)} language={language} hasImage={hasImage && index === 0} />
+					<CardArticle article={article} href={urls.article(article.slug)} language={language} hasImage hasVerdict />
 				</li>
 			))}
 		</ol>
