@@ -264,6 +264,24 @@ describe("who can", () => {
 		assert.equal((await api(member, "PATCH", `/${draft.id}`, { topic: "Other" })).status, 403);
 	});
 
+	test("the page of articles shows the newest nine's pictures, and each one's verdict when it has one", async () => {
+		const verdict = (audience) => ({ value: "negative", audience, reason: "It costs more." });
+		for (let count = 10; count > 0; count -= 1) {
+			await publish(owner, {
+				...COMPLETE,
+				title: `Pictured ${count}`,
+				imageUrl: `https://images.example.com/pictured-${count}-.jpg`,
+				verdict: count === 2 ? undefined : verdict(`for reader ${count}.`),
+			});
+		}
+		const page = html(await open(m.listPage, {}));
+		for (let count = 1; count <= 10; count += 1) {
+			assert.equal(page.includes(`pictured-${count}-.jpg`), count < 10, `picture ${count}`);
+			assert.equal(page.includes(`for reader ${count}.`), count !== 2, `verdict ${count}`);
+		}
+		assert.ok(!page.includes("It costs more."));
+	});
+
 	test("the dashboard lists, publishes and deletes them", async () => {
 		const { id } = await create(owner, { ...COMPLETE, title: "From the dashboard" });
 		assert.ok(await as(owner, () => m.dashboardPage({ searchParams: Promise.resolve({}) })));

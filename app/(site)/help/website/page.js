@@ -214,7 +214,8 @@ export default function WebsitePage() {
 			<ul>
 				<li>To be published, an article needs a title, a summary, a topic, its text and at least one source, {MAX_ARTICLE_SOURCES} at most.</li>
 				<li>
-					It can carry a verdict beside its text: whether the news is positive, negative or neutral, for whom, and why. It&apos;s your
+					It can carry a verdict beside its text: whether the news is positive, negative or neutral, for whom, and why. The page that
+					lists your articles shows it too, without the why. It&apos;s your
 					opinion, so read it before you publish.
 				</li>
 				<li>To change one, ask your assistant. A published article&apos;s page changes at once, and its address stays the same.</li>

@@ -75,16 +75,24 @@ export default function PageArticle({ article, newsletter, urls, more = [] }) {
 	);
 }
 
-// Four columns with a rule between them; one under another on phones.
-export function RowArticles({ articles, urls, language }) {
+// Four columns with a rule between them; one under another on phones. pictures: how many of the first ones show theirs.
+export function RowArticles({ articles, urls, language, pictures = 0, hasVerdict = false }) {
 	return (
-		<ol className="grid sm:grid-cols-2 sm:gap-y-9 lg:grid-cols-4">
-			{articles.map((article) => (
+		<ol className="grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-9 lg:grid-cols-4">
+			{articles.map((article, index) => (
 				<li
 					key={String(article._id)}
-					className="border-border max-sm:border-b max-sm:py-[18px] max-sm:first:pt-0 max-sm:last:border-0 sm:border-l sm:px-5 sm:max-lg:odd:border-0 sm:max-lg:odd:pl-0 lg:nth-[4n+1]:border-0 lg:nth-[4n+1]:pl-0"
+					className="relative border-border max-sm:border-b max-sm:py-[18px] max-sm:first:pt-0 max-sm:last:border-0 sm:before:absolute sm:before:inset-y-0 sm:before:-left-5 sm:before:w-px sm:before:bg-border sm:max-lg:odd:before:hidden lg:nth-[4n+1]:before:hidden"
 				>
-					<CardArticle article={article} href={urls.article(article.slug)} language={language} titleClassName="text-[25px] leading-[1.08]" />
+					<CardArticle
+						article={article}
+						href={urls.article(article.slug)}
+						language={language}
+						hasImage={index < pictures}
+						isCompact
+						hasVerdict={hasVerdict}
+						titleClassName="text-[25px] leading-[1.08]"
+					/>
 				</li>
 			))}
 		</ol>
