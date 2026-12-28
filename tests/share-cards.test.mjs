@@ -34,11 +34,18 @@ test("an article shares its drawn card, new once it's edited, and search engines
 	assert.match(edited.metadata.openGraph.images[0].url, /og\?a=scans&v=\w+$/);
 });
 
+test("the home page's card changes with its words", () => {
+	const card = (changes) => getHomeSeo({ ...newsletter, ...changes }, APP).metadata.openGraph.images[0].url;
+	assert.equal(card(), card({ searchDescription: "Another." }));
+	assert.notEqual(card(), card({ description: "Another line." }));
+	assert.notEqual(card(), card({ name: "Decks" }));
+});
+
 test("the page of articles' card changes with its newest article", () => {
 	const card = (articles) => getArticlesSeo(newsletter, articles, APP).metadata.openGraph.images[0].url;
 	assert.match(card([article]), /og\?l=articles&v=\w+$/);
 	assert.notEqual(card([article]), card([{ ...article, publishedAt: new Date("2026-01-07T10:00:00Z") }, article]));
-	assert.equal(card([]), `${APP}/archive/cards/og`);
+	assert.match(card([]), /\/archive\/cards\/og\?v=\w+$/);
 });
 
 describe("the drawn cards", () => {

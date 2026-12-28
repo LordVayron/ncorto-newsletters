@@ -147,8 +147,8 @@ test("share cards keep their address with MailCheap's colors, and a palette name
 	const issue = { archiveSlug: "hello" };
 	assert.equal(getShareCardUrl({ slug: "notes" }, issue, "https://app.test"), "https://app.test/archive/notes/og?p=hello");
 	assert.equal(
-		getShareCardUrl({ slug: "notes", theme: { preset: "mailcheap", radius: "none" } }, null, "https://app.test"),
-		"https://app.test/archive/notes/og"
+		getShareCardUrl({ slug: "notes", theme: { preset: "mailcheap", radius: "none" } }, issue, "https://app.test"),
+		"https://app.test/archive/notes/og?p=hello"
 	);
 	assert.equal(
 		getShareCardUrl({ slug: "notes", theme: { preset: "garden" } }, issue, "https://app.test"),
