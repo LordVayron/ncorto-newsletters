@@ -1,5 +1,6 @@
 import { getArchiveNewsletter } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
+import { bySlug } from "@/lib/archive-slugs";
 import { connectDb } from "@/lib/db";
 import { findNewsletterAnywhere } from "@/lib/public-newsletters";
 import { WEB_FILTER } from "@/lib/publish-to";
@@ -14,13 +15,13 @@ export async function GET(request, { params }) {
 	if (!SLUG_PATTERN.test(slug)) return new Response("Not found", { status: 404 });
 
 	await connectDb();
-	const campaign = await Campaign.findOne({ archiveSlug: slug, ...WEB_FILTER })
+	const campaign = await Campaign.findOne({ ...bySlug(slug), ...WEB_FILTER })
 		.setOptions({ crossAccount: true })
-		.select("accountId newsletterId")
+		.select("accountId newsletterId archiveSlug")
 		.lean();
 	const owner = campaign && (await findNewsletterAnywhere({ accountId: campaign.accountId, _id: campaign.newsletterId }));
 	const newsletter = owner && (await getArchiveNewsletter(owner.slug));
 	if (!newsletter) return new Response("Not found", { status: 404 });
 
-	return Response.redirect(new URL(getArchiveUrls(newsletter).post(slug), request.url), 307);
+	return Response.redirect(new URL(getArchiveUrls(newsletter).post(campaign.archiveSlug), request.url), 307);
 }

@@ -116,6 +116,8 @@ const campaignSchema = new mongoose.Schema(
 		finishedAt: { type: Date },
 		testSentAt: { type: Date },
 		archiveSlug: { type: String, trim: true, lowercase: true },
+		// The addresses its page had before, once it was out: they lead to the one it has, and no other issue gets them.
+		formerSlugs: { type: [String], default: undefined },
 		// The first picture its website shows, from the content.
 		thumbnailUrl: { type: String, trim: true },
 		// Its page on the website where it differs from the email (lib/web-page.js): the title, description and picture shown
@@ -190,5 +192,6 @@ campaignSchema.index(
 	{ archiveSlug: 1 },
 	{ unique: true, partialFilterExpression: { archiveSlug: { $type: "string" } } }
 );
+campaignSchema.index({ formerSlugs: 1 }, { sparse: true });
 
 export default mongoose.models.Campaign || mongoose.model("Campaign", campaignSchema);

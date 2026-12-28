@@ -9,10 +9,10 @@ import InputCampaignSlug from "@/components/InputCampaignSlug";
 import PickerWebImage from "@/components/PickerWebImage";
 import RowCampaign from "@/components/RowCampaign";
 import { formatDate } from "@/lib/format";
-import { withMergeFallbacks, withoutMergeTags } from "@/lib/merge-tags";
+import { getIssueSlug } from "@/lib/issue-slug";
+import { withMergeFallbacks } from "@/lib/merge-tags";
 import { forWeb } from "@/lib/sections";
 import { getIssueCard } from "@/lib/share-card";
-import { slugify } from "@/lib/slug";
 import { listImageUrls } from "@/lib/thumbnail";
 import { toast } from "@/lib/toast";
 import { useIsClient } from "@/lib/use-is-client";
@@ -51,7 +51,8 @@ export default function CardWebPage({
 	const shownTitle = withMergeFallbacks(title.value.trim() || subject, { contactFields });
 	const shownDescription = withMergeFallbacks(description.value.trim() || previewText, { contactFields });
 	const shownImage = image === WEB_CARD ? null : image || autoImage;
-	const slug = campaign.archiveSlug || slugify(withoutMergeTags(subject), 80) || "issue";
+	const suggestedSlug = getIssueSlug(subject);
+	const slug = campaign.archiveSlug || suggestedSlug;
 	// The browser's day, which the server doesn't know.
 	const date = isClient ? formatDate(campaign.scheduledAt ?? new Date()) : "";
 	const card = getIssueCard({ newsletter, title: shownTitle, description: shownDescription, slug, date, domain: new URL(archiveUrlBase).host });
@@ -111,7 +112,7 @@ export default function CardWebPage({
 						<InputCampaignSlug
 							campaignId={campaign._id}
 							initialSlug={campaign.archiveSlug ?? ""}
-							placeholder={slugify(withoutMergeTags(subject), 80) || "issue"}
+							suggestion={suggestedSlug}
 							urlBase={archiveUrlBase}
 						/>
 					</RowCampaign>

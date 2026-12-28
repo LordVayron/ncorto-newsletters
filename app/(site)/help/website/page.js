@@ -139,6 +139,11 @@ export default function WebsitePage() {
 				its web page&apos;s editor. Both pin it too, with Pin to top: pinned issues lead the home page.
 			</p>
 			<p>
+				An issue&apos;s address comes from its subject: a long subject gives its first headline only. You can write your own, and
+				Shorten, next to a longer one, puts the short one in its place. When you change it on an issue that&apos;s out, links to
+				the old address lead to the new one.
+			</p>
+			<p>
 				A link to an issue that isn&apos;t on your website leads to its home page. So do <code>/subscribe</code>,{" "}
 				<code>/archive</code> and <code>/tags</code>, the pages your readers may still have links to if you moved here from another
 				platform.

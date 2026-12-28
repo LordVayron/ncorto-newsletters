@@ -48,6 +48,8 @@ export default async function IssuePage({ params }) {
 		redirect(getArchiveUrls(newsletter).index);
 	}
 	const { newsletter, issue, author } = page;
+	// Not a permanent redirect either: an issue can go back to an address it had.
+	if (issue.archiveSlug !== (await params).post) redirect(getArchiveUrls(newsletter).post(issue.archiveSlug));
 
 	const [more, readers] = await Promise.all([
 		listArchiveIssues(newsletter, { limit: 3, excludeId: issue._id }),

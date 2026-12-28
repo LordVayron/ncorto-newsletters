@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 // A sent issue's page as its website and link previews show it, { title, description, imageUrl } (its own picture or
 // the card MailCheap draws), with what changes it: its editor, its place at the top of the website, which only a page
 // the website lists can take, and its address.
-export default function CardPublishedPage({ id, page, slug, newsletter, isPinned, isListed, className, style }) {
+export default function CardPublishedPage({ id, page, slug, suggestedSlug, newsletter, isPinned, isListed, className, style }) {
 	const urls = getArchiveUrls(newsletter);
 	const pageUrl = urls.absolutePost(slug);
 	const { host } = new URL(pageUrl);
@@ -75,7 +75,7 @@ export default function CardPublishedPage({ id, page, slug, newsletter, isPinned
 			</div>
 			<div className="flex items-center gap-1 border-t border-border/60 bg-muted/30 pr-1.5 pl-4 transition-colors duration-150 focus-within:bg-muted/50">
 				<div className="min-w-0 flex-1">
-					<InputCampaignSlug campaignId={id} initialSlug={slug} urlBase={urls.absolutePost("")} isPublished isCompact />
+					<InputCampaignSlug campaignId={id} initialSlug={slug} suggestion={suggestedSlug} urlBase={urls.absolutePost("")} isPublished isCompact />
 				</div>
 				<ButtonCopy value={pageUrl} label="Copy link" />
 			</div>
