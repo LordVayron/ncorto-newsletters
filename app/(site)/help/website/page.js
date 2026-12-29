@@ -49,8 +49,8 @@ export default function WebsitePage() {
 				{hasOwnHost && ", put it on your own domain"} and add analytics. Its{" "}
 				<LinkApp href="/newsletters/website/editor">Edit website</LinkApp> button opens the editor, where you write what readers
 				read there beside a live preview of its home page: the publication&apos;s description, its social links and the{" "}
-				<a href="#texts">signup texts</a>. Under Search and link previews, write what search engines and shared links say of it
-				instead of the description. Exit brings you back. An author&apos;s bio, photo and their own social links are under
+				<a href="#texts">signup texts</a>. Supporting text goes under the description on the home page, in smaller type.
+				Under Search and link previews, write what search engines and shared links say of it instead of the description. Exit brings you back. An author&apos;s bio, photo and their own social links are under
 				Author on the <LinkApp href="/newsletters/sender">Sender page</LinkApp>. Each page has its own picture for when it&apos;s
 				shared: your home page&apos;s has your name and description over your latest covers. Issues and articles have buttons to
 				share them on X, LinkedIn, Facebook and WhatsApp, or copy their link.

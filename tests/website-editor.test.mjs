@@ -74,6 +74,7 @@ describe("the Website editor", () => {
 			id: user.newsletterId,
 			section: "website",
 			description: "Notes on building small things.",
+			supportingText: "Three times a week.",
 			socialLinks: "https://x.com/example",
 			"texts.subscribe": "Suscribirme",
 			"texts.subscribedText": "Ya estás dentro.",
@@ -89,6 +90,7 @@ describe("the Website editor", () => {
 		const plumbing = form({ id: user.newsletterId, section: "website-settings", googleAnalytics: "G-PSW1MY7HB4", customCode: "" });
 		assert.equal((await as(user, () => m.newsletters.saveNewsletter(null, plumbing))).ok, true);
 		newsletter = await stored(user);
+		assert.equal(newsletter.supportingText, "Three times a week.");
 		assert.equal(newsletter.archiveEnabled, false, "the switch off on its own page turns the website off");
 		assert.equal(newsletter.analytics.googleAnalytics, "G-PSW1MY7HB4");
 		assert.deepEqual(
@@ -152,12 +154,14 @@ describe("the preview", () => {
 		const html = preview({
 			draft: {
 				description: "Notes <b>weekly</b>",
+				supportingText: "Written by hand.",
 				socialLinks: ["https://x.com/example"],
 				texts: { subscribe: "Suscribirme", join: "Únete a {readers} lectores" },
 			},
 			readers: 1240,
 		});
 		assert.match(html, /Notes &lt;b&gt;weekly&lt;\/b&gt;/, "text, never markup");
+		assert.equal(html.match(/Written by hand\./g).length, 1, "under the description, not in the footer");
 		assert.equal(html.match(/Suscribirme/g).length, 2, "the header's button and the form's");
 		assert.match(html, /Únete a 1,240 lectores\. Free, unsubscribe anytime\./, "an empty text is MailCheap's");
 		assert.match(html, /href="https:\/\/x\.com\/example"/);

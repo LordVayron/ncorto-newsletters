@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 export default function PreviewWebsite({ theme, mode, newsletter, draft, view = "home", readers = 0, issues = [] }) {
 	const texts = getReaderTexts(draft.texts);
 	const description = draft.description.trim();
+	const supportingText = draft.supportingText?.trim();
 	const [latest, ...rest] = issues.length > 0 ? issues : SAMPLE_ISSUES;
 	const shownMode = mode ?? theme.mode;
 
@@ -35,7 +36,10 @@ export default function PreviewWebsite({ theme, mode, newsletter, draft, view = 
 				<div className="mx-auto flex max-w-lg flex-col items-center px-5 pt-12 pb-12 text-center @2xl:pt-16">
 					<AvatarNewsletter newsletter={newsletter} size={56} className="rounded-2xl shadow-[0_8px_24px_-8px_rgb(0_0_0/0.25)]" />
 					<p className="mt-5 text-3xl font-theme-heading text-balance @2xl:text-4xl">{newsletter.name}</p>
-					{description && <p className="mt-3 text-muted-foreground text-balance">{description}</p>}
+					{description && (
+						<p className={cn("mt-3 text-balance", supportingText ? "text-lg font-medium" : "text-muted-foreground")}>{description}</p>
+					)}
+					{supportingText && <p className="mt-2 text-muted-foreground text-balance">{supportingText}</p>}
 					<div className="mt-7 w-full max-w-sm">
 						{view === "subscribed" ? (
 							<StatusSubscribed texts={texts} />

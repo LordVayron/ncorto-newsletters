@@ -24,6 +24,7 @@ function fullForm(section) {
 		postalAddress: "1 Main St, Paris",
 		archiveEnabled: "on",
 		description: "One idea a week.",
+		supportingText: " Written by hand. ",
 		searchDescription: "An idea a week, in your inbox.",
 		authorBio: "I write.",
 		authorImageUrl: "https://cdn.example.com/jane.png",
@@ -80,6 +81,7 @@ test("a section's page sends its own fields only, so saving it leaves the other 
 	});
 	assert.deepEqual(readSettingsForm(fullForm("website")), {
 		description: "One idea a week.",
+		supportingText: "Written by hand.",
 		searchDescription: "An idea a week, in your inbox.",
 		socialLinks: ["https://x.com/jane", "https://youtube.com/@jane"],
 		texts: {
