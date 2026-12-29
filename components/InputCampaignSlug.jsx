@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Check, Loader2, TriangleAlert } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { updateArchiveSlug } from "@/app/(app)/campaigns/actions";
 import { Button } from "@/components/ui/button";
+import { canShortenSlug } from "@/lib/issue-slug";
 import { toSlugInput } from "@/lib/slug";
 
 // A draft's URL saves when the field loses focus. A sent issue's URL is live, so it waits for Save. isCompact: its path
-// only, where its host shows nearby.
-export default function InputCampaignSlug({ campaignId, initialSlug = "", placeholder, urlBase, isPublished = false, isCompact = false }) {
+// only, where its host shows nearby. suggestion: the address its subject makes (lib/issue-slug.js), which Shorten puts in
+// place of a longer one.
+export default function InputCampaignSlug({ campaignId, initialSlug = "", suggestion, urlBase, isPublished = false, isCompact = false }) {
 	const [savedSlug, setSavedSlug] = useState(initialSlug);
 	const [value, setValue] = useState(initialSlug);
 	const [error, setError] = useState(null);
@@ -17,13 +19,14 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 	const savedTimeout = useRef(null);
 	const { host, pathname } = new URL(urlBase);
 	const isDirty = value.replace(/-+$/, "") !== savedSlug;
+	const canShorten = !isSaving && canShortenSlug(value, suggestion);
 
 	useEffect(() => () => clearTimeout(savedTimeout.current), []);
 
-	function save() {
-		if (!isDirty || isSaving) return;
+	function save(slug = value) {
+		if (slug.replace(/-+$/, "") === savedSlug || isSaving) return;
 		startSaving(async () => {
-			const result = await updateArchiveSlug(campaignId, value);
+			const result = await updateArchiveSlug(campaignId, slug);
 			if (result?.error) return void setError(result.error);
 			setError(null);
 			setSavedSlug(result.archiveSlug);
@@ -32,6 +35,12 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 			clearTimeout(savedTimeout.current);
 			savedTimeout.current = setTimeout(() => setIsSaved(false), 1500);
 		});
+	}
+
+	function shorten() {
+		setValue(suggestion);
+		setError(null);
+		if (!isPublished) save(suggestion);
 	}
 
 	function reset() {
@@ -59,9 +68,9 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 							setValue(toSlugInput(event.target.value));
 							setError(null);
 						}}
-						onBlur={isPublished ? undefined : save}
+						onBlur={isPublished ? undefined : () => save()}
 						onKeyDown={onKeyDown}
-						placeholder={placeholder}
+						placeholder={suggestion}
 						aria-label="URL"
 						aria-invalid={Boolean(error)}
 						spellCheck={false}
@@ -71,12 +80,18 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 						className="h-6 w-full min-w-[8ch] bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground/70"
 					/>
 				</label>
+				{/* The field keeps its focus: losing it would save what it had first. */}
+				{canShorten && (
+					<Button type="button" variant="outline" size="sm" onMouseDown={(event) => event.preventDefault()} onClick={shorten} className="shrink-0">
+						Shorten
+					</Button>
+				)}
 				{isPublished && isDirty ? (
 					<span className="flex shrink-0 items-center gap-1">
 						<Button type="button" variant="ghost" size="sm" onClick={reset} disabled={isSaving}>
 							Cancel
 						</Button>
-						<Button type="button" size="sm" onClick={save} disabled={isSaving} className="min-w-14">
+						<Button type="button" size="sm" onClick={() => save()} disabled={isSaving} className="min-w-14">
 							{isSaving ? <Loader2 className="animate-spin" /> : "Save"}
 						</Button>
 					</span>
@@ -90,10 +105,7 @@ export default function InputCampaignSlug({ campaignId, initialSlug = "", placeh
 			</div>
 			{error && <p className="text-xs text-destructive">{error}</p>}
 			{!error && isPublished && isDirty && (
-				<p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
-					<TriangleAlert className="mt-px size-3.5 shrink-0" />
-					Links to the current URL stop working: sent emails, shares and search results.
-				</p>
+				<p className="text-xs text-muted-foreground">Links to the current URL will lead to the new one.</p>
 			)}
 		</div>
 	);

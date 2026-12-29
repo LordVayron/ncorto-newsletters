@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { toIssueBody } from "@/lib/issue-body";
+import { getIssueSlug } from "@/lib/issue-slug";
 import { withMergeFallbacks } from "@/lib/merge-tags";
 import { getIssueCard } from "@/lib/share-card";
 import { listImageUrls } from "@/lib/thumbnail";
@@ -228,6 +229,7 @@ export default function FormWebPage({
 					<CardOnWebsite
 						id={campaign._id}
 						slug={campaign.archiveSlug}
+						suggestedSlug={getIssueSlug(subject)}
 						urlBase={urlBase}
 						pageUrl={pageUrl}
 						isPinned={isPinned}
@@ -325,7 +327,7 @@ function CardShared({ image, card, host, title, description, children }) {
 
 // Where it is on the website, each at once: its address, pinned first on the home page, which only a page the home page
 // lists can be, or off the website.
-function CardOnWebsite({ id, slug, urlBase, pageUrl, isPinned: savedPin, isListed, onRemove }) {
+function CardOnWebsite({ id, slug, suggestedSlug, urlBase, pageUrl, isPinned: savedPin, isListed, onRemove }) {
 	const [isPinned, setIsPinned] = useState(savedPin);
 	const [isPinning, startPinning] = useTransition();
 	const toastError = useToastError();
@@ -348,7 +350,7 @@ function CardOnWebsite({ id, slug, urlBase, pageUrl, isPinned: savedPin, isListe
 				<h2 className="text-xs font-medium text-muted-foreground">Address</h2>
 				<div className="flex items-center gap-1">
 					<div className="min-w-0 flex-1">
-						<InputCampaignSlug campaignId={id} initialSlug={slug} urlBase={urlBase} isPublished isCompact />
+						<InputCampaignSlug campaignId={id} initialSlug={slug} suggestion={suggestedSlug} urlBase={urlBase} isPublished isCompact />
 					</div>
 					<ButtonCopy value={pageUrl} label="Copy link" />
 				</div>

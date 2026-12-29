@@ -234,6 +234,54 @@ describe("email only", () => {
 	});
 });
 
+// Emails, shares and search results keep the address an issue went out with.
+describe("changing an issue's address", () => {
+	const openPage = (user, post) => m.issuePage({ params: Promise.resolve({ slug: user.newsletter.slug, post }) });
+	const openAppLink = (slug) => m.slugRoute.GET(new Request(`http://localhost:3000/p/${slug}`), { params: Promise.resolve({ slug }) });
+
+	test("a long subject gives a short one, and the addresses it had lead to the one it has", async () => {
+		const user = await customer("change-address@example.com");
+		const id = await draft(user, { subject: "🎄 Hackers roban a Acme, ⛏️ Minar es más fácil, 🪦 Globex mueve 34,358 monedas", publishTo: "web" });
+		await as(user, () => m.campaigns.updateArchiveSlug(id, "only-a-draft"));
+		await as(user, () => m.campaigns.updateArchiveSlug(id, ""));
+		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(id, {})), { ok: true });
+		assert.equal((await load(user, id)).archiveSlug, "hackers-roban-acme");
+
+		assert.deepEqual(await as(user, () => m.campaigns.updateArchiveSlug(id, "second")), { ok: true, archiveSlug: "second" });
+		assert.deepEqual(await as(user, () => m.campaigns.updateArchiveSlug(id, "third")), { ok: true, archiveSlug: "third" });
+		assert.deepEqual((await load(user, id)).formerSlugs, ["hackers-roban-acme", "second"], "a draft's never went out");
+		for (const former of ["hackers-roban-acme", "second"]) {
+			assert.match(await catchRedirect(openPage(user, former)), /\/p\/third$/);
+			const appLink = await openAppLink(former);
+			assert.equal(appLink.status, 307);
+			assert.match(appLink.headers.get("location"), /\/p\/third$/);
+		}
+		assert.deepEqual(await visit(user, "third"), { page: true, inSitemap: true, inFeed: true });
+
+		await as(user, () => m.campaigns.updateArchiveSlug(id, "second"));
+		assert.deepEqual((await load(user, id)).formerSlugs, ["hackers-roban-acme", "third"], "back to one it had");
+		assert.equal((await visit(user, "second")).page, true);
+	});
+
+	test("no other issue gets it, and it leads nowhere on another newsletter or once the issue is off the website", async () => {
+		const user = await customer("keep-address@example.com");
+		const stranger = await customer("other-address@example.com");
+		const id = await draft(user, { subject: "Kept address", publishTo: "both" });
+		assert.deepEqual(await as(user, () => m.campaigns.sendCampaign(id, {})), { ok: true });
+		await as(user, () => m.campaigns.updateArchiveSlug(id, "kept"));
+
+		const theirs = await draft(stranger, { subject: "Kept address", publishTo: "web" });
+		assert.match((await as(stranger, () => m.campaigns.updateArchiveSlug(theirs, "kept-address"))).error, /Another issue uses this URL/);
+		assert.deepEqual(await as(stranger, () => m.campaigns.sendCampaign(theirs, {})), { ok: true });
+		assert.equal((await load(stranger, theirs)).archiveSlug, "kept-address-2");
+		assert.equal((await visit(stranger, "kept-address")).page, false);
+
+		assert.deepEqual(await as(user, () => m.campaigns.unpublishCampaign(id)), { ok: true, deleted: false });
+		assert.equal((await visit(user, "kept-address")).page, false);
+		assert.equal((await openAppLink("kept-address")).status, 404);
+	});
+});
+
 // Remove from website: an issue that also went out by email becomes email only, and a web-only one, with nothing left,
 // is deleted.
 describe("removing an issue from the website", () => {

@@ -34,6 +34,7 @@ import { HOLD_PAUSE_CODES } from "@/lib/sending-check-codes";
 import { formatCount, formatDateTime, formatNumber, formatRate, formatRateChange, formatWeekdayHour } from "@/lib/format";
 import { rateTone } from "@/lib/health";
 import { toPreviewFrame } from "@/lib/email-preview";
+import { getIssueSlug } from "@/lib/issue-slug";
 import { withLinkKeys } from "@/lib/link-stats";
 import { CHANGE_PLAN_PATH } from "@/lib/plans";
 import { PROVIDER_DOMAINS, PROVIDER_LABELS } from "@/lib/providers";
@@ -159,6 +160,7 @@ export default function CampaignReport({
 			id={id}
 			page={webPage ?? { title: campaign.subject, description: campaign.previewText, imageUrl: null }}
 			slug={campaign.archiveSlug}
+			suggestedSlug={getIssueSlug(campaign.subject)}
 			newsletter={newsletter}
 			isPinned={Boolean(campaign.archivePinned)}
 			isListed={campaign.archiveListed !== false}
