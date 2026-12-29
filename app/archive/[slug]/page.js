@@ -11,6 +11,7 @@ import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getHomeSeo } from "@/lib/archive-seo";
 import { splitWordmark } from "@/lib/issue-headlines";
 import { resolveTheme } from "@/lib/themes";
+import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -52,9 +53,22 @@ export default async function ArchivePage({ params }) {
 					{newsletter.description && (
 						<p
 							style={{ "--stagger": 1 }}
-							className="mt-8 max-w-[544px] text-[17px] leading-[23.8px] font-[450] tracking-[0.0025em] text-balance text-foreground/70 animate-enter"
+							className={cn(
+								"mt-8 max-w-[544px] text-balance animate-enter",
+								newsletter.supportingText
+									? "text-[22px] leading-7 font-medium text-foreground"
+									: "text-[17px] leading-[23.8px] font-[450] tracking-[0.0025em] text-foreground/70"
+							)}
 						>
 							{newsletter.description}
+						</p>
+					)}
+					{newsletter.supportingText && (
+						<p
+							style={{ "--stagger": 1 }}
+							className={cn("max-w-[592px] leading-6 font-[450] text-balance text-foreground/70 animate-enter", newsletter.description ? "mt-3" : "mt-8")}
+						>
+							{newsletter.supportingText}
 						</p>
 					)}
 					<div id="subscribe" style={{ "--stagger": 2 }} className="mt-8 w-full max-w-[384px] scroll-mt-24 animate-enter">

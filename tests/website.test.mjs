@@ -547,6 +547,28 @@ describe("custom code", () => {
 	});
 });
 
+describe("the supporting text", () => {
+	test("is saved, kept short, and shown as text on the home page only", async () => {
+		const user = await customer("website-supporting@example.com");
+		const newsletter = await createNewsletter(user, { name: "Field lines", description: "A headline." });
+		assert.equal(newsletter.supportingText, "");
+		await sendFirstIssue(user, newsletter);
+		const home = async () => renderToStaticMarkup(await anonymous(() => m.archivePage({ params: Promise.resolve({ slug: newsletter.slug }) })));
+
+		const patch = (supportingText) => callApi("PATCH", `/api/v1/newsletters/${newsletter.id}`, { key: user.key, body: { supportingText } });
+		const saved = await patch("Written <b>by hand</b>.");
+		assert.equal(saved.body.supportingText, "Written <b>by hand</b>.", JSON.stringify(saved.body));
+		assert.equal(saved.body.description, "A headline.");
+		assert.ok((await patch("a".repeat(201))).status >= 400);
+
+		const html = await home();
+		assert.ok(html.indexOf("A headline.") < html.indexOf("Written &lt;b&gt;by hand"), "under the description");
+		assert.ok(html.indexOf("Written &lt;b&gt;by hand") < html.indexOf('id="subscribe"'), "above the form");
+		assert.equal((await patch("")).body.supportingText, "");
+		assert.doesNotMatch(await home(), /by hand/);
+	});
+});
+
 // What readers read as they sign up, in the owner's words and language (lib/reader-texts.js): on the website and on
 // every signup form, MailCheap's where the owner wrote none.
 describe("signup texts", () => {

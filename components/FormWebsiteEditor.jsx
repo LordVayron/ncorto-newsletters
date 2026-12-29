@@ -50,6 +50,7 @@ export default function FormWebsiteEditor({
 	const socialsRef = useRef(null);
 	const previewRef = useRef(null);
 	const descriptionId = useId();
+	const supportingTextId = useId();
 	const searchDescriptionId = useId();
 	useCollapsedSidebar();
 
@@ -58,7 +59,10 @@ export default function FormWebsiteEditor({
 	const mode = isAuto ? (pickedMode ?? theme.mode) : theme.appearance;
 	const socialLinks = useMemo(() => toLinks(draft.socialLinks), [draft.socialLinks]);
 	const previewDraft = useDeferredValue(
-		useMemo(() => ({ description: draft.description, socialLinks, texts: draft.texts }), [draft.description, socialLinks, draft.texts])
+		useMemo(
+			() => ({ description: draft.description, supportingText: draft.supportingText, socialLinks, texts: draft.texts }),
+			[draft.description, draft.supportingText, socialLinks, draft.texts]
+		)
 	);
 
 	function set(key, value) {
@@ -143,6 +147,17 @@ export default function FormWebsiteEditor({
 								placeholder="One idea about building things, every Sunday."
 								className="resize-none"
 								onChange={(event) => set("description", event.target.value)}
+							/>
+						</Group>
+						<Group label="Supporting text" htmlFor={supportingTextId} onFocus={() => show("home")}>
+							<Textarea
+								id={supportingTextId}
+								name="supportingText"
+								value={draft.supportingText}
+								rows={3}
+								maxLength={MAX_DESCRIPTION_LENGTH}
+								className="resize-none"
+								onChange={(event) => set("supportingText", event.target.value)}
 							/>
 						</Group>
 						<Group label="Search and link previews" htmlFor={searchDescriptionId} onFocus={() => show("home")}>
