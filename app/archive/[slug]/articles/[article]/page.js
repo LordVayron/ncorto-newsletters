@@ -8,7 +8,8 @@ import { getArchiveNewsletter, toSubscribePitch, withIndexing } from "@/lib/arch
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getArticleSeo } from "@/lib/archive-seo";
 
-export const revalidate = 3600;
+// A day: what changes the website refreshes its pages right away (revalidateArchive).
+export const revalidate = 86400;
 
 export function generateStaticParams() {
 	return [];

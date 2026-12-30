@@ -13,7 +13,8 @@ import { splitWordmark } from "@/lib/issue-headlines";
 import { resolveTheme } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 
-export const revalidate = 3600;
+// A day: what changes the website refreshes its pages right away (revalidateArchive).
+export const revalidate = 86400;
 
 export function generateStaticParams() {
 	return [];

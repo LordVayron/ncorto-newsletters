@@ -430,7 +430,7 @@ describe("custom code", () => {
 	async function websiteCode(host) {
 		const response = await m.websiteCodeRoute.GET(new Request(`https://${host}/api/website-code`, { headers: { host } }));
 		if (response.status !== 200) return response.status;
-		assert.equal(response.headers.get("cache-control"), "private, max-age=60", "no shared cache hands it to another host");
+		assert.equal(response.headers.get("cache-control"), "private, max-age=600", "no shared cache hands it to another host");
 		return (await response.json()).code;
 	}
 

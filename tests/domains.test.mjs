@@ -698,4 +698,23 @@ describe("hosts", () => {
 		await m.Account.updateOne({ _id: user.accountId }, { $set: { subscriptionStatus: "canceled" } });
 		assert.deepEqual(await resolve("hosts-news.mailcheapmail.com"), { isArchiveHost: true, slug: "hosts-news" });
 	});
+
+	test("a website's host is looked up every 5 minutes, one with no newsletter every minute", async (t) => {
+		const user = await customer("host-cache@example.com", "host-cache");
+		const resolve = async (host) => (await m.hostRouting.resolveArchiveHost(host)).slug;
+		const setHost = (archiveHost) => m.Newsletter.updateOne({ accountId: user.accountId, slug: "host-cache" }, { $set: { archiveHost } });
+		const start = Date.now();
+		let elapsed = 0;
+		t.mock.method(Date, "now", () => start + elapsed);
+
+		await setHost("first.host-cache.dev");
+		assert.equal(await resolve("first.host-cache.dev"), "host-cache");
+		assert.equal(await resolve("second.host-cache.dev"), null);
+		await setHost("second.host-cache.dev");
+		elapsed = 61_000;
+		assert.equal(await resolve("second.host-cache.dev"), "host-cache", "a domain just connected shows within a minute");
+		assert.equal(await resolve("first.host-cache.dev"), "host-cache", "kept without asking the database");
+		elapsed = 5 * 60_000 + 1000;
+		assert.equal(await resolve("first.host-cache.dev"), null);
+	});
 });
