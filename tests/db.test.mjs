@@ -34,7 +34,7 @@ test("a first connection that fails is tried again on the next call", async () =
 });
 
 test("on Vercel, a query keeps the instance awake until its idle connections can close", async () => {
-	assert.equal(mongoose.connection.getClient().options.maxIdleTimeMS, 60_000);
+	assert.equal(mongoose.connection.getClient().options.maxIdleTimeMS, 5_000);
 	assert.equal(mongoose.connection.getClient().options.maxPoolSize, 5);
 
 	const waits = [];

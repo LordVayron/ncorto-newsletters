@@ -9,7 +9,8 @@ import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getAuthorSeo } from "@/lib/archive-seo";
 import { formatNumber } from "@/lib/format";
 
-export const revalidate = 3600;
+// A day: what changes the website refreshes its pages right away (revalidateArchive).
+export const revalidate = 86400;
 
 export function generateStaticParams() {
 	return [];

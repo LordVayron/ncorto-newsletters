@@ -4,7 +4,8 @@ import { getArchiveNewsletter, listArchiveIssues } from "@/lib/archive-data";
 import { getArchiveUrls } from "@/lib/archive-hosts";
 import { getTexts } from "@/lib/languages";
 
-export const revalidate = 3600;
+// A day: what changes the website refreshes its pages right away (revalidateArchive).
+export const revalidate = 86400;
 
 export function generateStaticParams() {
 	return [];

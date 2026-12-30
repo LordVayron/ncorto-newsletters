@@ -20,5 +20,5 @@ export async function GET(request) {
 	const newsletter = await getArchiveNewsletter(slug);
 	const ownDomain = newsletter && getOwnDomain(newsletter, { sharedDomain: getSharedDomain(), appHost: getAppHost() });
 	if (!newsletter?.customCode || !ownDomain || ownDomain !== hostname) return noCode();
-	return Response.json({ code: newsletter.customCode }, { headers: { "Cache-Control": "private, max-age=60" } });
+	return Response.json({ code: newsletter.customCode }, { headers: { "Cache-Control": "private, max-age=600" } });
 }

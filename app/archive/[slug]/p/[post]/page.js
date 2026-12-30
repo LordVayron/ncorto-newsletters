@@ -18,7 +18,8 @@ import { getIssueSeo } from "@/lib/archive-seo";
 import { getTexts } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 
-export const revalidate = 3600;
+// A day: what changes the website refreshes its pages right away (revalidateArchive).
+export const revalidate = 86400;
 
 export function generateStaticParams() {
 	return [];
