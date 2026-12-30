@@ -195,6 +195,17 @@ export default function WebsitePage() {
 				AI assistants and the API change pages too, with update_campaign_archive.
 			</p>
 
+			<h2 id="share">Sharing an issue or article</h2>
+			<p>
+				A sent issue&apos;s page in your <LinkApp href="/campaigns">campaigns</LinkApp> ends with Share, and each published article on the{" "}
+				<LinkApp href="/articles">Articles page</LinkApp> has a Share button. Create short link gives it an address like /s/bittensor, which
+				shows the same card in link previews. You can change its end: links you already shared keep working.
+			</p>
+			<p>
+				Below, its cover comes in four sizes, square, feed, story and wide, each as the cover alone, with the title over it, or as a card
+				in your design&apos;s colors. Click a design&apos;s button to download it.
+			</p>
+
 			<h2 id="remove-issue">Removing an issue</h2>
 			<p>
 				Remove from website, in an issue&apos;s <strong>⋯</strong> menu on the <LinkApp href="/campaigns">Campaigns page</LinkApp>, on

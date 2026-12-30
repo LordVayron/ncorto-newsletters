@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChartColumn, Globe, Inbox, Link2, Pause, PenLine, Play, Users } from "lucide-react";
-import { pauseCampaign, resumeCampaign } from "@/app/(app)/campaigns/actions";
+import { pauseCampaign, resumeCampaign, setCampaignShortLink } from "@/app/(app)/campaigns/actions";
 import AvatarNewsletter from "@/components/AvatarNewsletter";
 import BadgeStatus from "@/components/BadgeStatus";
 import ButtonCampaignAction from "@/components/ButtonCampaignAction";
@@ -17,6 +17,7 @@ import LinkHelp from "@/components/LinkHelp";
 import ListLegend from "@/components/ListLegend";
 import MenuReport from "@/components/MenuReport";
 import NoticeWarmup from "@/components/NoticeWarmup";
+import PanelShare from "@/components/PanelShare";
 import RefreshPage from "@/components/RefreshPage";
 import SectionRecipients from "@/components/SectionRecipients";
 import TableCampaignLinks from "@/components/TableCampaignLinks";
@@ -80,6 +81,7 @@ export default function CampaignReport({
 	readOnly = false,
 	backHref = "/campaigns",
 	webPage = null,
+	share = null,
 	pageViews = null,
 	role = OWNER_ROLE,
 	hold = null,
@@ -324,6 +326,8 @@ export default function CampaignReport({
 						showComplaints={readOnly}
 					/>
 				)}
+
+				{!readOnly && share && <PanelShare {...share} saveLink={canManage ? setCampaignShortLink.bind(null, id) : null} />}
 			</div>
 		</>
 	);

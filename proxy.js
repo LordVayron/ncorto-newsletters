@@ -89,6 +89,7 @@ const ARCHIVE_HOST_PATHS = [
 	/^\/c\//,
 ];
 const ISSUE_PATH_PATTERN = /^\/p\/([a-z0-9][a-z0-9-]{0,119})\/?$/;
+const SHORT_PATH_PATTERN = /^\/s\/([a-z0-9][a-z0-9-]{0,39})\/?$/;
 const AUTHOR_PATH_PATTERN = /^\/authors\/([a-z0-9][a-z0-9-]{0,59})\/?$/;
 // Its articles, under the name getArchiveUrls gives them in its language (lib/archive-hosts.js).
 const ARTICLES_PATH_PATTERN = /^\/(?:articles|articulos)(?:\/([a-z0-9][a-z0-9-]{0,119}))?\/?$/;
@@ -119,6 +120,8 @@ export async function proxy(request) {
 		if (pathname === "/thanks") return rewriteTo(request, `/archive/${archiveSlug}/thanks`);
 		const issueSlug = ISSUE_PATH_PATTERN.exec(pathname)?.[1];
 		if (issueSlug) return rewriteTo(request, `/archive/${archiveSlug}/p/${issueSlug}`);
+		const shortCode = SHORT_PATH_PATTERN.exec(pathname)?.[1];
+		if (shortCode) return rewriteTo(request, `/archive/${archiveSlug}/s/${shortCode}`);
 		const authorSlug = AUTHOR_PATH_PATTERN.exec(pathname)?.[1];
 		if (authorSlug) return rewriteTo(request, `/archive/${archiveSlug}/authors/${authorSlug}`);
 		const draftToken = ARTICLE_DRAFT_PATH_PATTERN.exec(pathname)?.[1];
