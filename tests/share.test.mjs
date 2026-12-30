@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { getCoverCrop, wrapText } from "../lib/share-images.js";
+import { getCoverCrop, getStories, wrapText } from "../lib/share-images.js";
 import { SHORT_CODE_PATTERN, suggestShortCode } from "../lib/short-link-rules.js";
 
 describe("share rules", () => {
 	test("a short code is the title's first word, without emojis or filler", () => {
 		assert.equal(suggestShortCode("🛑 Bittensor stops its chain, ⚖️ a judge halts an exchange"), "bittensor");
 		for (const title of ["🎉", "A", "x".repeat(80)]) assert.match(suggestShortCode(title), SHORT_CODE_PATTERN, title);
+	});
+
+	test("a title's stories are split at its emojis", () => {
+		assert.deepEqual(getStories("🔒 Code copied, 🏛️ CEOs testify, 🇰🇷 Korea gives AI away"), ["Code copied", "CEOs testify", "Korea gives AI away"]);
+		assert.deepEqual(getStories("Just one, with a comma"), ["Just one, with a comma"]);
 	});
 
 	test("a picture fills its box from its middle", () => {
