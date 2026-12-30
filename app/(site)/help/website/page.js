@@ -202,8 +202,9 @@ export default function WebsitePage() {
 				shows the same card in link previews. You can change its end: links you already shared keep working.
 			</p>
 			<p>
-				Below, its cover comes in four sizes, square, feed, story and wide, each as the cover alone, with the title over it, or as a card
-				in your design&apos;s colors. Click a design&apos;s button to download it.
+				Below, its cover comes in four sizes, square, feed, story and wide, each in six designs: the cover alone, a gallery, the first
+				headline over the cover, a subscribe invite, a light one and a card in the cover&apos;s main color. Click a design&apos;s button
+				to download it.
 			</p>
 
 			<h2 id="remove-issue">Removing an issue</h2>

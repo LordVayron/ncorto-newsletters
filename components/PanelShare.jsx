@@ -101,7 +101,7 @@ export default function PanelShare({ title, name, imageUrl, pageUrl, link: saved
 								key={design.id}
 								design={design}
 								size={size}
-								options={{ image, title, name, colors: look.colors, fonts }}
+								options={{ image, title, name, colors: look.colors, fonts, language: look.language, host: URL.canParse(pageUrl) ? new URL(pageUrl).host.replace(/^www\./, "") : "" }}
 								fileName={`${link?.code ?? "share"}-${size.id}-${design.id}.png`}
 							/>
 						))}
@@ -116,11 +116,11 @@ export default function PanelShare({ title, name, imageUrl, pageUrl, link: saved
 
 function ItemShareImage({ design, size, options, fileName }) {
 	const canvas = useRef(null);
-	const { image, title, name, colors, fonts } = options;
+	const { image, title, name, colors, fonts, language, host } = options;
 
 	useEffect(() => {
-		drawShareImage(canvas.current, { design: design.id, size, image, title, name, colors, fonts });
-	}, [design.id, size, image, title, name, colors, fonts]);
+		drawShareImage(canvas.current, { design: design.id, size, image, title, name, colors, fonts, language, host });
+	}, [design.id, size, image, title, name, colors, fonts, language, host]);
 
 	function download() {
 		canvas.current.toBlob((blob) => {
@@ -187,5 +187,14 @@ async function loadFont(id) {
 	} catch {
 		return "sans-serif";
 	}
+	// The italics, for the fonts that have them: without them the browser slants the upright.
+	await Promise.all(
+		Object.entries(FONT_SUBSETS).map(([subset, unicodeRange]) =>
+			new FontFace(family, `url(/fonts/${id}-italic-${subset}.woff2)`, { unicodeRange, style: "italic" })
+				.load()
+				.then((face) => document.fonts.add(face))
+				.catch(() => {})
+		)
+	);
 	return `"${family}", sans-serif`;
 }
