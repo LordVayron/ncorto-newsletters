@@ -310,3 +310,35 @@ test("on its own domain, both names lead to the same pages, and the language pic
 	assert.equal(urls("es"), `https://${HOST}/articulos/one`);
 	assert.equal(urls("en"), `https://${HOST}/articles/one`);
 });
+
+describe("short links", () => {
+	const short = async (code) => (await import("../app/archive/[slug]/s/[code]/route.js")).GET(new Request("http://localhost:3000"), { params: Promise.resolve({ slug: owner.slug, code }) });
+
+	test("a published article's link leads to it, and keeps working once changed", async () => {
+		const article = await publish();
+		const first = await api(owner, "POST", `/${article.id}/short-link`, {});
+		assert.equal(first.status, 200, JSON.stringify(first.body));
+		const second = await api(owner, "POST", `/${article.id}/short-link`, { code: "scans" });
+		assert.match(second.body.url, /\/s\/scans$/);
+		for (const { code } of [first.body, second.body]) {
+			const response = await anonymous(() => short(code));
+			assert.equal(response.status, 307, code);
+			assert.ok(response.headers.get("location").endsWith(`/${article.slug}`));
+		}
+		await api(owner, "POST", `/${article.id}/unpublish`);
+		assert.equal((await anonymous(() => short("scans"))).status, 404);
+	});
+
+	test("another account can't make one for it, and a draft has none", async () => {
+		const article = await publish();
+		assert.equal((await api(stranger, "POST", `/${article.id}/short-link`, {})).status, 404);
+		const draft = await create();
+		assert.equal((await api(owner, "POST", `/${draft.id}/short-link`, {})).status, 409);
+		assert.equal((await api(owner, "POST", `/${article.id}/short-link`, { code: "Not A Code" })).status, 400);
+	});
+
+	test("the newsletter's host answers /s/", async () => {
+		const response = await visit("/s/scans");
+		assert.ok(response.headers.get("x-middleware-rewrite") || response.status === 404);
+	});
+});

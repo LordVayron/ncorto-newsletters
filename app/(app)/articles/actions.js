@@ -23,3 +23,10 @@ export async function deleteArticle(id) {
 	revalidatePath("/articles");
 	return { ok: true };
 }
+
+export async function setArticleShortLink(id, code) {
+	const { output, failure } = await runDashboardAction("set_article_short_link", { id: String(id), ...(code && { code: String(code) }) });
+	if (failure) return toFormError(failure);
+	revalidatePath("/articles");
+	return { code: output.code, url: output.url };
+}

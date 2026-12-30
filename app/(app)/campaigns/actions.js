@@ -310,6 +310,13 @@ export async function unpublishCampaign(id) {
 	return { ok: true, deleted: output.deleted };
 }
 
+export async function setCampaignShortLink(id, code) {
+	const { output, failure } = await runDashboardAction("set_campaign_short_link", { id: String(id), ...(code && { code: String(code) }) });
+	if (failure) return toFormError(failure);
+	revalidatePath(`/campaigns/${id}`);
+	return { code: output.code, url: output.url };
+}
+
 // The issue's page on the website (update_campaign_archive): a draft's title, description and picture save as they're
 // picked, and a page that's out changes all at once, its content too, once the content check has read it. content: null
 // shows the email's content again.

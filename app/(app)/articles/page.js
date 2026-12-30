@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { ArrowUpRight, Newspaper } from "lucide-react";
 import BadgeStatus from "@/components/BadgeStatus";
+import ButtonShareArticle from "@/components/ButtonShareArticle";
 import ButtonsArticle from "@/components/ButtonsArticle";
 import HeaderPage from "@/components/HeaderPage";
 import LinkHelp from "@/components/LinkHelp";
 import StateEmpty from "@/components/StateEmpty";
 import { Button } from "@/components/ui/button";
 import { runAction } from "@/lib/actions/run-action";
+import { getArchiveUrls } from "@/lib/archive-hosts";
 import { formatDate } from "@/lib/format";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
+import { getShareLook } from "@/lib/share-look";
+import { findShortCode } from "@/lib/short-links";
 import { hasRole } from "@/lib/team-rules";
 
 export const metadata = { title: "Articles" };
@@ -22,6 +26,17 @@ export default async function ArticlesPage({ searchParams }) {
 	const { articles, nextCursor } = selected
 		? await runAction("list_articles", { account, user, input, via: "dashboard" })
 		: { articles: [], nextCursor: null };
+	const shares = new Map(
+		await Promise.all(
+			articles
+				.filter(({ status, url }) => status === "published" && url)
+				.map(async ({ id, title, url, imageUrl }) => {
+					const code = await findShortCode(account, { articleId: id });
+					const link = code ? { code, url: getArchiveUrls(selected).short(code) } : null;
+					return [id, { title, name: selected.name, imageUrl: imageUrl || null, pageUrl: url, link, look: getShareLook(selected) }];
+				})
+		)
+	);
 
 	return (
 		<>
@@ -35,7 +50,7 @@ export default async function ArticlesPage({ searchParams }) {
 			) : (
 				<ul className="overflow-hidden rounded-xl bg-card shadow-border animate-enter">
 					{articles.map((article) => (
-						<RowArticle key={article.id} article={article} canPublish={hasRole(role, "admin")} />
+						<RowArticle key={article.id} article={article} share={shares.get(article.id)} canPublish={hasRole(role, "admin")} />
 					))}
 				</ul>
 			)}
@@ -48,7 +63,7 @@ export default async function ArticlesPage({ searchParams }) {
 	);
 }
 
-function RowArticle({ article, canPublish }) {
+function RowArticle({ article, share, canPublish }) {
 	const { id, title, topic, status, missing, url, previewUrl, publishedAt, createdAt } = article;
 	const isPublished = status === "published";
 	const href = url ?? previewUrl;
@@ -69,6 +84,7 @@ function RowArticle({ article, canPublish }) {
 						</a>
 					</Button>
 				)}
+				{share && <ButtonShareArticle id={id} share={share} canLink={canPublish} />}
 				{canPublish && <ButtonsArticle id={id} title={title} isPublished={isPublished} missing={missing} />}
 			</div>
 		</li>

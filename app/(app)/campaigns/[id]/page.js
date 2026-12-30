@@ -20,14 +20,17 @@ import { getSharedDomain, isCloud, isSendingEnabled } from "@/lib/config";
 import { getFieldOptions } from "@/lib/contact-fields";
 import { getStoredTips } from "@/lib/content-review";
 import { gravatarHash } from "@/lib/gravatar";
+import { withoutMergeTags } from "@/lib/merge-tags";
 import { getPageViews } from "@/lib/page-views";
 import { getPostalAddress } from "@/lib/postal-address";
 import { sendsEmail } from "@/lib/publish-to";
 import { countAudience, countEarlierNewContacts, countSegmentCards, findCampaignSegmentFilter, listLiveSegments } from "@/lib/segment-queries";
 import { compileAudience, describeSegment } from "@/lib/segments";
 import { findInNewsletters, getSelectedNewsletter, openNewsletter } from "@/lib/selected-newsletter";
+import { findShortCode } from "@/lib/short-links";
 import { getPace } from "@/lib/send-spread";
 import { serialize } from "@/lib/serialize";
+import { getShareLook } from "@/lib/share-look";
 import { findAccountDomains, loadSender } from "@/lib/sender";
 import { getOwnDomainNudge, isOnSharedDomain, isOwnDomainNudgeShown } from "@/lib/sender-rules";
 import { getSenderVolumes } from "@/lib/sender-warmup";
@@ -86,6 +89,15 @@ export default async function CampaignPage({ params, searchParams }) {
 			description: issue.previewText,
 			imageUrl: issue.thumbnailUrl || getShareCardUrl(newsletter, issue),
 		};
+		const shortCode = webPage ? await findShortCode(account, { campaignId: campaign._id }) : null;
+		const share = webPage && {
+			title: withoutMergeTags(webPage.title),
+			name: newsletter.name,
+			imageUrl: webPage.imageUrl,
+			pageUrl: getArchiveUrls(newsletter).absolutePost(campaign.archiveSlug),
+			link: shortCode ? { code: shortCode, url: getArchiveUrls(newsletter).short(shortCode) } : null,
+			look: getShareLook(newsletter),
+		};
 		const timeZone = resolveTimeZone(cookieStore.get(TIME_ZONE_COOKIE)?.value);
 		// For a next step's dialog, and how a send going out reaches Gmail's readers.
 		const isGoingOut = ["sending", "paused"].includes(campaign.status);
@@ -128,6 +140,7 @@ export default async function CampaignPage({ params, searchParams }) {
 				gmailShare={getGmailShare(audience)}
 				isSharedSender={isOnSharedDomain(newsletter.fromEmail, getSharedDomain())}
 				webPage={webPage}
+				share={share}
 				pageViews={pageViews}
 				hold={hold && <ListSendingHolds holds={hold} canAnswer={view.role === OWNER_ROLE} />}
 			/>
