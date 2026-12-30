@@ -12,6 +12,9 @@ import { toResizedImage } from "@/lib/thumbnail";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
+// A download is twice the size's pixels, so it stays sharp once a network compresses it.
+const DOWNLOAD_SCALE = 2;
+
 const NETWORKS = [
 	{ name: "X", domain: "x.com", href: (url, title) => `https://x.com/intent/post?url=${url}&text=${title}` },
 	{ name: "LinkedIn", domain: "linkedin.com", href: (url) => `https://www.linkedin.com/sharing/share-offsite/?url=${url}` },
@@ -123,7 +126,9 @@ function ItemShareImage({ design, size, options, fileName }) {
 	}, [design.id, size, image, title, name, colors, fonts, language, host]);
 
 	function download() {
-		canvas.current.toBlob((blob) => {
+		const full = document.createElement("canvas");
+		drawShareImage(full, { ...options, design: design.id, size, scale: DOWNLOAD_SCALE });
+		full.toBlob((blob) => {
 			if (!blob) return void toast.error("This picture can't be downloaded");
 			const href = URL.createObjectURL(blob);
 			Object.assign(document.createElement("a"), { href, download: fileName }).click();
