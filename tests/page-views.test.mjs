@@ -86,6 +86,8 @@ describe("the website's beacon", () => {
 			Campaign: (await import("../models/Campaign.js")).default,
 			PageView: (await import("../models/PageView.js")).default,
 			HomeView: (await import("../models/HomeView.js")).default,
+			ArticleView: (await import("../models/ArticleView.js")).default,
+			Article: (await import("../models/Article.js")).default,
 			Newsletter: (await import("../models/Newsletter.js")).default,
 			overview: await import("../lib/overview-data.js"),
 		};
@@ -168,6 +170,23 @@ describe("the website's beacon", () => {
 		assert.equal((await visitsOf(notes)).current.at(-1), 12, "today's");
 		assert.equal(compareVisits(await visitsOf(other)).total, 1);
 		assert.equal(compareVisits(await visitsOf(notes, new mongoose.Types.ObjectId())).total, 0, "never another account's");
+	});
+
+	test("counts a published article's visits, in the overview too, and never a draft's or a hidden website's", async () => {
+		const accountId = new mongoose.Types.ObjectId();
+		const site = (slug, archiveEnabled) => m.Newsletter.create({ accountId, name: slug, slug, fromEmail: `hello@${slug}.example.com`, archiveEnabled });
+		const [notes, off] = await Promise.all([site("article-notes", true), site("article-off", false)]);
+		const article = (newsletter, slug, status) => m.Article.create({ accountId, newsletterId: newsletter._id, title: slug, slug, status });
+		const [live, draft, hidden] = await Promise.all([article(notes, "live", "published"), article(notes, "draft", "draft"), article(off, "hidden", "published")]);
+		for (const [index, { _id }] of [live, draft, hidden].entries()) await view(null, { ip: `203.0.113.${70 + index}`, body: { article: String(_id), source: "whatsapp" } });
+
+		const views = await m.pageViews.getArticleViews({ accountId, newsletterId: notes._id, articleIds: [String(live._id), String(draft._id)] });
+		assert.deepEqual([...views], [[String(live._id), 1]]);
+		assert.equal(await m.ArticleView.countDocuments({ accountId }), 1);
+		const points = getPeriodPoints(getPeriod(7), { timeZone: "UTC" });
+		const visits = await m.overview.getVisits({ accountId, newsletterId: notes._id, timeZone: "UTC", points: { ...points, end: new Date(Date.now() + 1000) } });
+		assert.equal(visits.sources.whatsapp, 1);
+		assert.equal(compareVisits(visits).total, 1);
 	});
 
 	test("an address counts a few views of a page a day, however many it sends, and only beacons", async () => {

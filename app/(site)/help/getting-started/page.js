@@ -136,10 +136,11 @@ export default function GettingStartedPage() {
 				{BAR_DAYS.week} days, and each month over longer periods. Over the last 24 hours, Now marks the hour you&apos;re in.
 			</p>
 			<p>
-				Website visits, shown while your <LinkApp href="/newsletters/website">website</LinkApp> is on, adds up the visits to its home page
-				and to your issues&apos; pages over the same period, and says how many more or fewer than the period before. Each reader counts
-				once a day on each page, yourself included. Each issue&apos;s own are in its report. Under the chart, see where
-				they came from: Google, Bing, other search engines, AI assistants, social media, your emails, other websites, or direct,
+				Website visits, shown while your <LinkApp href="/newsletters/website">website</LinkApp> is on, adds up the visits to its home page,
+				your articles and your issues&apos; pages over the same period, and says how many more or fewer than the period before. Each reader counts
+				once a day on each page, yourself included. Each issue&apos;s own are in its report, and each article&apos;s on the{" "}
+				<LinkApp href="/articles">Articles page</LinkApp>. Under the chart, see where
+				they came from: Google, Bing, other search engines, AI assistants, each social network, your emails, other websites, or direct,
 				when the browser doesn&apos;t say, like an address typed in. Visits from before MailCheap recorded it show as Not recorded.
 				Then come your latest campaigns.
 				{isCloud() && " With a plan, the overview ends on how much of your plan you've used this month."} The API and AI assistants

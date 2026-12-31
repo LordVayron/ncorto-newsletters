@@ -9,7 +9,8 @@ import StateEmpty from "@/components/StateEmpty";
 import { Button } from "@/components/ui/button";
 import { runAction } from "@/lib/actions/run-action";
 import { getArchiveUrls } from "@/lib/archive-hosts";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
+import { getArticleViews } from "@/lib/page-views";
 import { getSelectedNewsletter } from "@/lib/selected-newsletter";
 import { getShareLook } from "@/lib/share-look";
 import { findShortCode } from "@/lib/short-links";
@@ -26,6 +27,9 @@ export default async function ArticlesPage({ searchParams }) {
 	const { articles, nextCursor } = selected
 		? await runAction("list_articles", { account, user, input, via: "dashboard" })
 		: { articles: [], nextCursor: null };
+	const views = selected
+		? await getArticleViews({ accountId: account._id, newsletterId: selected._id, articleIds: articles.map(({ id }) => id) })
+		: new Map();
 	const shares = new Map(
 		await Promise.all(
 			articles
@@ -50,7 +54,7 @@ export default async function ArticlesPage({ searchParams }) {
 			) : (
 				<ul className="overflow-hidden rounded-xl bg-card shadow-border animate-enter">
 					{articles.map((article) => (
-						<RowArticle key={article.id} article={article} share={shares.get(article.id)} canPublish={hasRole(role, "admin")} />
+						<RowArticle key={article.id} article={article} share={shares.get(article.id)} views={views.get(article.id) ?? 0} canPublish={hasRole(role, "admin")} />
 					))}
 				</ul>
 			)}
@@ -63,11 +67,12 @@ export default async function ArticlesPage({ searchParams }) {
 	);
 }
 
-function RowArticle({ article, share, canPublish }) {
+function RowArticle({ article, share, views, canPublish }) {
 	const { id, title, topic, status, missing, url, previewUrl, publishedAt, createdAt } = article;
 	const isPublished = status === "published";
 	const href = url ?? previewUrl;
-	const details = [topic, formatDate(publishedAt ?? createdAt), missing.length > 0 && `Needs ${missing.join(", ")}`].filter(Boolean);
+	const visits = isPublished && `${formatNumber(views)} ${views === 1 ? "visit" : "visits"}`;
+	const details = [topic, formatDate(publishedAt ?? createdAt), visits, missing.length > 0 && `Needs ${missing.join(", ")}`].filter(Boolean);
 	return (
 		<li className="flex flex-col gap-3 border-border/60 p-4 not-first:border-t sm:flex-row sm:items-center">
 			<div className="min-w-0 flex-1">

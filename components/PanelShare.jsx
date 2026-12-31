@@ -22,6 +22,14 @@ const NETWORKS = [
 	{ name: "WhatsApp", domain: "whatsapp.com", href: (url, title) => `https://wa.me/?text=${title}%20${url}` },
 ];
 
+// The address with the network it's shared on, so its visits count as that network's (lib/visit-sources.js).
+function tagged(url, source) {
+	if (!URL.canParse(url)) return url;
+	const link = new URL(url);
+	link.searchParams.set("utm_source", source);
+	return link.href;
+}
+
 // An issue's or article's share links and images. pageUrl: its page. link: its short link, { code, url }, or null.
 // saveLink: a server action taking the code asked for (without one, it makes one), null for who can't change it.
 // look: { colors, heading, body }, the newsletter theme's colors and font ids.
@@ -80,12 +88,13 @@ export default function PanelShare({ title, name, imageUrl, pageUrl, link: saved
 				<div className="flex flex-wrap gap-2">
 					{NETWORKS.map((network) => (
 						<Button key={network.name} asChild variant="outline" size="sm">
-							<a href={network.href(encodeURIComponent(url), encodeURIComponent(title))} target="_blank" rel="noreferrer">
+							<a href={network.href(encodeURIComponent(tagged(url, network.name.toLowerCase())), encodeURIComponent(title))} target="_blank" rel="noreferrer">
 								<ImageFavicon domain={network.domain} size={14} />
 								{network.name}
 							</a>
 						</Button>
 					))}
+					<ButtonCopy value={tagged(url, "instagram")} label="Copy for Instagram" hasLabel />
 				</div>
 			</div>
 

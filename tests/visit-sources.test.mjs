@@ -17,8 +17,11 @@ test("a visit's source is the kind of website, or app, its reader came from", ()
 		["https://search.yahoo.com/", "search"],
 		["https://chatgpt.com/", "ai"],
 		["https://gemini.google.com/", "ai"],
-		["https://t.co/", "social"],
-		["https://l.instagram.com/", "social"],
+		["https://t.co/", "x"],
+		["https://l.instagram.com/", "instagram"],
+		["https://l.facebook.com/", "facebook"],
+		["android-app://com.linkedin.android/", "linkedin"],
+		["https://bsky.app/", "social"],
 		["https://mail.google.com/", "email"],
 		["https://mail.yahoo.com/", "email"],
 		["android-app://com.google.android.gm/", "email"],
@@ -35,8 +38,10 @@ test("a visit's source is the kind of website, or app, its reader came from", ()
 test("a link's tags say it when the referrer doesn't, and a page of the same website never does", () => {
 	assert.equal(sourceOf("", "?utm_source=notes&utm_medium=email"), "email");
 	assert.equal(sourceOf("https://webmail.example.org/", "?utm_medium=email"), "email");
-	assert.equal(sourceOf("https://t.co/", "?utm_medium=email"), "social", "an email's link shared on X");
-	assert.equal(sourceOf("", "?utm_source=instagram"), "social");
+	assert.equal(sourceOf("https://t.co/", "?utm_medium=email"), "x", "an email's link shared on X");
+	assert.equal(sourceOf("", "?utm_source=instagram"), "instagram");
+	assert.equal(sourceOf("", "?utm_source=whatsapp"), "whatsapp");
+	assert.equal(sourceOf("", "?utm_source=x"), "x");
 	assert.equal(sourceOf("", "?utm_source=chatgpt.com"), "ai");
 	assert.equal(sourceOf("", "?utm_source=a-friend"), "direct");
 	assert.equal(sourceOf(`https://${HOST}/`), null);

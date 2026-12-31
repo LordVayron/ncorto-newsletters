@@ -16,10 +16,10 @@ function readSource() {
 }
 
 // One view per page, browser and day; a refresh or a second visit the same day doesn't count again. The page is an
-// issue's, or the home page of newsletterId's website.
-export default function TrackView({ issueId, newsletterId }) {
-	const pageId = issueId ?? newsletterId;
-	const isHome = !issueId;
+// issue's, an article's, or the home page of newsletterId's website.
+export default function TrackView({ issueId, articleId, newsletterId }) {
+	const pageId = issueId ?? articleId ?? newsletterId;
+	const kind = issueId ? "id" : articleId ? "article" : "home";
 
 	useEffect(() => {
 		const source = readSource();
@@ -27,7 +27,7 @@ export default function TrackView({ issueId, newsletterId }) {
 		if (Date.now() - readStoredNumber(key) < VIEW_WINDOW_MS) return;
 		storeValue(key, Date.now());
 
-		const body = JSON.stringify({ ...(isHome ? { home: pageId } : { id: pageId }), source });
+		const body = JSON.stringify({ [kind]: pageId, source });
 		const isQueued = navigator.sendBeacon?.("/api/views", new Blob([body], { type: "application/json" }));
 		if (!isQueued) {
 			fetch("/api/views", {
@@ -37,7 +37,7 @@ export default function TrackView({ issueId, newsletterId }) {
 				headers: { "Content-Type": "application/json" },
 			}).catch(() => {});
 		}
-	}, [pageId, isHome]);
+	}, [pageId, kind]);
 
 	return null;
 }
