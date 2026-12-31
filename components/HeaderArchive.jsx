@@ -1,18 +1,15 @@
 import ButtonSubscribe from "@/components/ButtonSubscribe";
 import NavArchive from "@/components/NavArchive";
 import ShellHeaderFloating from "@/components/ShellHeaderFloating";
-import TickerCrypto from "@/components/TickerCrypto";
-import { getTickerCoins } from "@/lib/crypto-prices";
 import { getTexts } from "@/lib/languages";
 import { cn } from "@/lib/utils";
 
 // articlesHref: where its articles are, once it has some.
 export default async function HeaderArchive({ newsletter, indexHref, articlesHref = null }) {
-	const coins = await getTickerCoins(newsletter.slug);
 	const { newsletter: issues, articles } = getTexts(newsletter.language);
 
 	return (
-		<ShellHeaderFloating indexHref={indexHref} ticker={coins.length > 0 ? <TickerCrypto coins={coins} /> : null}>
+		<ShellHeaderFloating>
 			<a
 				href={indexHref}
 				className={cn(

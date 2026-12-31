@@ -1208,10 +1208,3 @@ body {
     }
   }
 }
-
-/* The header's crypto prices (components/TickerCrypto.jsx): the list and its copy, moved by one list's width. */
-@keyframes ticker-drift {
-  to {
-    transform: translateX(-50%);
-  }
-}
