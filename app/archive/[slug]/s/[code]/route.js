@@ -7,13 +7,22 @@ import Campaign from "@/models/Campaign";
 import ShortLink from "@/models/ShortLink";
 
 // Served as /s/<code> on the newsletter's own domain (see proxy.js). Link previews follow the redirect, so a short
-// link shows its page's own card.
-export async function GET(_request, { params }) {
+// link shows its page's own card. A network's tag on the short link goes on to the page (lib/visit-sources.js).
+export async function GET(request, { params }) {
 	const { slug, code } = await params;
-	const url = await findDestination(slug, code);
-	if (!url) return new Response("Not found", { status: 404 });
+	const destination = await findDestination(slug, code);
+	if (!destination) return new Response("Not found", { status: 404 });
+	const url = keepSource(destination, request.url);
 	// Not permanent: a page's address can change. Cached, so a shared link doesn't wake the server on each visit.
 	return new Response(null, { status: 307, headers: { Location: url, "Cache-Control": "public, s-maxage=86400" } });
+}
+
+function keepSource(destination, requested) {
+	const source = new URL(requested).searchParams.get("utm_source");
+	if (!source || !/^[a-z]{1,20}$/.test(source)) return destination;
+	const url = new URL(destination);
+	url.searchParams.set("utm_source", source);
+	return url.href;
 }
 
 async function findDestination(slug, code) {

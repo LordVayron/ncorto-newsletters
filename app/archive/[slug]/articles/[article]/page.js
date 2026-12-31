@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import PageArticle from "@/components/PageArticle";
 import ScriptJsonLd from "@/components/ScriptJsonLd";
 import SectionSubscribe from "@/components/SectionSubscribe";
+import TrackView from "@/components/TrackView";
 import { getWebArticle, listWebArticles } from "@/lib/archive-articles";
 import { loadArchiveAuthor } from "@/lib/archive-author";
 import { getArchiveNewsletter, toSubscribePitch, withIndexing } from "@/lib/archive-data";
@@ -42,6 +43,7 @@ export default async function ArticlePage({ params }) {
 			<ScriptJsonLd data={getArticleSeo(newsletter, article, undefined, author).jsonLd} />
 			<PageArticle article={article} newsletter={newsletter} urls={urls} more={more} />
 			<SectionSubscribe newsletter={toSubscribePitch(newsletter)} />
+			<TrackView articleId={article._id.toString()} />
 		</>
 	);
 }

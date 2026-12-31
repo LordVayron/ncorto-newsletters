@@ -206,6 +206,10 @@ export default function WebsitePage() {
 				headline over the cover, a subscribe invite, a light one and a card in the cover&apos;s main color. Click a design&apos;s button
 				to download it.
 			</p>
+			<p>
+				The share buttons and Copy for Instagram add the network to the link, so your <LinkApp href="/">overview</LinkApp> can
+				count its visits apart.
+			</p>
 
 			<h2 id="remove-issue">Removing an issue</h2>
 			<p>

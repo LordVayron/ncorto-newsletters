@@ -143,11 +143,12 @@ async function customer(email, slug) {
 	await m.Notification.create({ accountId: user.accountId, key: `test-${slug}`, kind: "import-done", title: "Imported 2 new contacts", at: new Date() });
 	await m.PageView.create({ accountId: user.accountId, campaignId: user.campaignId, hour: new Date("2026-11-02T10:00:00Z"), views: 3 });
 	await m.HomeView.create({ accountId: user.accountId, newsletterId: user.newsletterId, hour: new Date("2026-11-02T10:00:00Z"), views: 3 });
+	await m.ArticleView.create({ accountId: user.accountId, newsletterId: user.newsletterId, articleId: new mongoose.Types.ObjectId(), hour: new Date("2026-11-02T10:00:00Z"), views: 2 });
 	user.account = await m.Account.findById(user.accountId).lean();
 	return user;
 }
 
-const ACCOUNT_MODELS = ["Newsletter", "Contact", "ContactImport", "LeftOutContact", "DeletedContact", "Campaign", "Message", "Event", "Suppression", "Upload", "Domain", "ApiKey", "Alert", "Notification", "PageView", "HomeView"];
+const ACCOUNT_MODELS = ["Newsletter", "Contact", "ContactImport", "LeftOutContact", "DeletedContact", "Campaign", "Message", "Event", "Suppression", "Upload", "Domain", "ApiKey", "Alert", "Notification", "PageView", "HomeView", "ArticleView"];
 
 async function countData(user) {
 	const counts = {};
@@ -198,6 +199,7 @@ before(async () => {
 		Notification: (await import("../models/Notification.js")).default,
 		PageView: (await import("../models/PageView.js")).default,
 		HomeView: (await import("../models/HomeView.js")).default,
+		ArticleView: (await import("../models/ArticleView.js")).default,
 		Suppression: (await import("../models/Suppression.js")).default,
 		Upload: (await import("../models/Upload.js")).default,
 	};

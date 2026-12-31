@@ -1,9 +1,10 @@
 import { connectDb } from "@/lib/db";
-import { countHomeView, countPageView } from "@/lib/page-views";
+import { countArticleView, countHomeView, countPageView } from "@/lib/page-views";
 import { WEB_FILTER } from "@/lib/publish-to";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import { isObjectIdString } from "@/lib/validation";
 import { VISIT_SOURCE_KEYS } from "@/lib/visit-sources";
+import Article from "@/models/Article";
 import Campaign from "@/models/Campaign";
 import Newsletter from "@/models/Newsletter";
 
@@ -19,9 +20,9 @@ function noContent() {
 	return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }
 
-// Archive pages send one beacon per page per browser and day, { id } for an issue's and { home } for a newsletter's home
-// page, with the source of the visit (lib/visit-sources.js); this only counts the ones from people, in the hour they come in, for the report's and the overview's charts, and
-// in the issue's total. Only an issue on the website, or a website that's on, can be counted, whatever its account. The
+// Archive pages send one beacon per page per browser and day, { id } for an issue's, { article } for an article's and
+// { home } for a newsletter's home page, with the source of the visit (lib/visit-sources.js); this only counts the ones from people, in the hour they come in, for the report's and the overview's charts, and
+// in the issue's total. Only an issue or a published article on the website, or a website that's on, can be counted, whatever its account. The
 // answer is the same whatever happened.
 export async function POST(request) {
 	const userAgent = request.headers.get("user-agent") ?? "";
@@ -29,7 +30,7 @@ export async function POST(request) {
 	if (!request.headers.get("content-type")?.startsWith("application/json")) return noContent();
 	const text = await request.text();
 	if (text.length > MAX_BODY_LENGTH) return noContent();
-	const { id, isHome, source } = readPage(text);
+	const { id, type, source } = readPage(text);
 	if (!isObjectIdString(id)) return noContent();
 	const ip = getClientIp(request.headers);
 	if (await isRateLimited({ ...VIEWS_PER_VISITOR, key: ip })) return noContent();
@@ -37,7 +38,17 @@ export async function POST(request) {
 	if (await isRateLimited({ ...VIEWS_PER_PAGE, key: id })) return noContent();
 
 	await connectDb();
-	if (isHome) {
+	if (type === "article") {
+		const article = await Article.findOne({ _id: id, status: "published", deletedAt: null })
+			.setOptions({ crossAccount: true })
+			.select({ accountId: 1, newsletterId: 1 })
+			.lean();
+		const isOnline =
+			article && (await Newsletter.exists({ _id: article.newsletterId, accountId: article.accountId, archiveEnabled: true }));
+		if (isOnline) await countArticleView(article, { source });
+		return noContent();
+	}
+	if (type === "home") {
 		const newsletter = await Newsletter.findOne({ _id: id, archiveEnabled: true })
 			.setOptions({ crossAccount: true })
 			.select({ accountId: 1 })
@@ -58,11 +69,12 @@ export async function POST(request) {
 
 function readPage(text) {
 	try {
-		const { id, home, source: given } = JSON.parse(text) ?? {};
+		const { id, article, home, source: given } = JSON.parse(text) ?? {};
 		// It names a field of the view's hour: only a source of the list gets there.
 		const source = VISIT_SOURCE_KEYS.includes(given) ? given : null;
-		return id === undefined ? { id: home, isHome: true, source } : { id, isHome: false, source };
+		if (id !== undefined) return { id, type: "issue", source };
+		return article === undefined ? { id: home, type: "home", source } : { id: article, type: "article", source };
 	} catch {
-		return { id: null, isHome: false, source: null };
+		return { id: null, type: null, source: null };
 	}
 }
